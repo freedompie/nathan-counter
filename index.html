@@ -422,9 +422,299 @@
       outline: 2px solid var(--fg);
       outline-offset: 2px;
     }
+
+    /* =========================================================================
+       INTRO WELCOME OVERLAY & STAGE REVEAL ANIMATION
+       ========================================================================= */
+    #intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background-color: var(--bg);
+      background-image: var(--bg-radial);
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      opacity: 1;
+      transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #intro-overlay.is-exiting {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #intro-overlay.is-hidden {
+      display: none;
+    }
+
+    .intro-glow {
+      position: absolute;
+      width: min(82vw, 520px);
+      height: min(82vw, 520px);
+      border-radius: 9999px;
+      background: radial-gradient(
+        circle,
+        color-mix(in srgb, var(--fg) 10%, transparent) 0%,
+        color-mix(in srgb, var(--fg) 3%, transparent) 42%,
+        transparent 72%
+      );
+      pointer-events: none;
+      opacity: 0;
+      transform: scale(0.75);
+      animation: introGlowBreath 2600ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .intro-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 36rem;
+      transition: transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 440ms cubic-bezier(0.22, 1, 0.36, 1),
+                  filter 500ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #intro-overlay.is-exiting .intro-content {
+      transform: translateY(-12px) scale(1.03);
+      opacity: 0;
+      filter: blur(6px);
+    }
+
+    .intro-emblem {
+      width: 60px;
+      height: 60px;
+      margin-bottom: 1.5rem;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: scale(0.84);
+      animation: introEmblemIn 680ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards;
+    }
+
+    .intro-ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .intro-ring-track {
+      fill: var(--surface);
+      stroke: var(--border);
+      stroke-width: 1.5;
+    }
+
+    .intro-ring-progress {
+      fill: none;
+      stroke: var(--fg);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-dasharray: 163.36;
+      stroke-dashoffset: 163.36;
+      animation: introRingDraw 1350ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards;
+    }
+
+    .intro-plus {
+      width: 22px;
+      height: 22px;
+      color: var(--fg);
+      opacity: 0;
+      transform: scale(0.55) rotate(-45deg);
+      animation: introPlusSettle 680ms cubic-bezier(0.22, 1.28, 0.36, 1) 260ms forwards;
+    }
+
+    .intro-line-mask {
+      overflow: hidden;
+      padding: 0.14em 0.1em;
+      margin: -0.14em -0.1em;
+    }
+
+    .intro-title {
+      margin: 0;
+      font-size: clamp(2.1rem, 6.5vw, 3.75rem);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.035em;
+      color: var(--fg);
+      opacity: 0;
+      transform: translateY(105%);
+      filter: blur(5px);
+      animation: introTextReveal 780ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards;
+    }
+
+    .intro-subtitle {
+      margin: 0.45rem 0 0;
+      font-size: clamp(1.05rem, 2.8vw, 1.45rem);
+      font-weight: 500;
+      line-height: 1.35;
+      letter-spacing: -0.015em;
+      color: var(--fg-muted);
+      opacity: 0;
+      transform: translateY(105%);
+      filter: blur(4px);
+      animation: introTextReveal 760ms cubic-bezier(0.22, 1, 0.36, 1) 460ms forwards;
+    }
+
+    .intro-progress-track {
+      width: 132px;
+      height: 2px;
+      margin-top: 2rem;
+      border-radius: 9999px;
+      background-color: var(--progress-track);
+      overflow: hidden;
+      opacity: 0;
+      animation: introFadeIn 420ms ease 520ms forwards;
+    }
+
+    .intro-progress-bar {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background-color: var(--progress-fill);
+      transform-origin: left center;
+      transform: scaleX(0);
+      animation: introProgressSweep 2050ms cubic-bezier(0.25, 0.46, 0.45, 0.94) 520ms forwards;
+    }
+
+    .intro-skip-hint {
+      margin-top: 1.15rem;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+      color: var(--fg-subtle);
+      opacity: 0;
+      animation: introFadeIn 500ms ease 760ms forwards;
+    }
+
+    /* Main stage waits softly beneath overlay, then glides into place */
+    body.intro-active > header,
+    body.intro-active > main {
+      opacity: 0;
+      transform: translateY(12px) scale(0.985);
+      pointer-events: none;
+    }
+
+    body.intro-revealing > header,
+    body.intro-revealing > main {
+      transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes introGlowBreath {
+      0% { opacity: 0; transform: scale(0.75); }
+      45% { opacity: 1; transform: scale(1.04); }
+      100% { opacity: 0.85; transform: scale(1.12); }
+    }
+
+    @keyframes introEmblemIn {
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes introRingDraw {
+      to { stroke-dashoffset: 0; }
+    }
+
+    @keyframes introPlusSettle {
+      to { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    @keyframes introTextReveal {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes introFadeIn {
+      to { opacity: 1; }
+    }
+
+    @keyframes introProgressSweep {
+      to { transform: scaleX(1); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .intro-glow,
+      .intro-emblem,
+      .intro-ring-progress,
+      .intro-plus,
+      .intro-title,
+      .intro-subtitle,
+      .intro-progress-track,
+      .intro-progress-bar,
+      .intro-skip-hint {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+        stroke-dashoffset: 0 !important;
+      }
+
+      body.intro-active > header,
+      body.intro-active > main {
+        transform: none;
+      }
+
+      #intro-overlay,
+      #intro-overlay .intro-content,
+      body.intro-revealing > header,
+      body.intro-revealing > main {
+        transition-duration: 240ms !important;
+      }
+
+      #intro-overlay.is-exiting .intro-content {
+        transform: none;
+        filter: none;
+      }
+    }
   </style>
 </head>
-<body class="flex flex-col min-h-[100dvh] selection:bg-white/20">
+<body class="flex flex-col min-h-[100dvh] selection:bg-white/20 intro-active">
+
+  <!-- =========================================================================
+       INTRO WELCOME OVERLAY
+       ========================================================================= -->
+  <div id="intro-overlay"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="intro-welcome-title"
+       aria-describedby="intro-welcome-subtitle">
+    <div class="intro-glow" aria-hidden="true"></div>
+    <div class="intro-content">
+      <div class="intro-emblem" aria-hidden="true">
+        <svg class="intro-ring-svg" viewBox="0 0 60 60">
+          <circle class="intro-ring-track" cx="30" cy="30" r="26" />
+          <circle class="intro-ring-progress" cx="30" cy="30" r="26" />
+        </svg>
+        <svg class="intro-plus" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+        </svg>
+      </div>
+
+      <div class="intro-line-mask">
+        <h1 id="intro-welcome-title" class="intro-title">Welcome, Nathan</h1>
+      </div>
+      <div class="intro-line-mask">
+        <p id="intro-welcome-subtitle" class="intro-subtitle">to your counter</p>
+      </div>
+
+      <div class="intro-progress-track" aria-hidden="true">
+        <div class="intro-progress-bar"></div>
+      </div>
+      <span class="intro-skip-hint">Click or press any key to continue</span>
+    </div>
+  </div>
 
   <!-- =========================================================================
        TOP MINIMAL TRANSLUCENT HEADER BAR
@@ -1073,6 +1363,8 @@
          ----------------------------------------------------------------------- */
       const el = {
         html: document.documentElement,
+        // Intro overlay
+        introOverlay: document.getElementById('intro-overlay'),
         // Header
         btnOpenDrawer: document.getElementById('btn-open-drawer'),
         counterCountBadge: document.getElementById('counter-count-badge'),
@@ -1234,6 +1526,9 @@
       }
 
       let state = loadState();
+      let isIntroActive = Boolean(el.introOverlay);
+      let introTimer = null;
+      let introCleanupTimer = null;
       let isInlineEditing = false;
       let isTitleEditing = false;
       let activeModal = null; // 'settings' | 'info' | 'drawer' | null
@@ -2783,6 +3078,16 @@
       }
 
       window.addEventListener('keydown', (e) => {
+        // Dismiss welcome intro cleanly on any non-modifier key without triggering counter actions
+        if (isIntroActive) {
+          if (e.metaKey || e.ctrlKey || e.altKey || e.key === 'Shift' || e.key === 'Control' || e.key === 'Alt' || e.key === 'Meta') {
+            return;
+          }
+          e.preventDefault();
+          dismissIntro();
+          return;
+        }
+
         // Always let Escape close active modals or inline edits
         if (e.key === 'Escape') {
           if (activeModal) {
@@ -2836,9 +3141,51 @@
       });
 
       /* -----------------------------------------------------------------------
+         WELCOME INTRO OVERLAY LIFECYCLE
+         ----------------------------------------------------------------------- */
+      function dismissIntro() {
+        if (!isIntroActive || !el.introOverlay) return;
+        isIntroActive = false;
+        clearTimeout(introTimer);
+        introTimer = null;
+
+        document.body.classList.add('intro-revealing');
+        requestAnimationFrame(() => {
+          el.introOverlay.classList.add('is-exiting');
+          document.body.classList.remove('intro-active');
+        });
+
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const cleanupDelay = prefersReduced ? 280 : 700;
+
+        clearTimeout(introCleanupTimer);
+        introCleanupTimer = setTimeout(() => {
+          el.introOverlay.classList.add('is-hidden');
+          el.introOverlay.setAttribute('aria-hidden', 'true');
+          document.body.classList.remove('intro-revealing');
+          fitCounterFontSize();
+        }, cleanupDelay);
+      }
+
+      function startIntro() {
+        if (!el.introOverlay) {
+          document.body.classList.remove('intro-active');
+          isIntroActive = false;
+          return;
+        }
+
+        el.introOverlay.addEventListener('click', dismissIntro, { once: true });
+
+        const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const duration = prefersReduced ? 1150 : 2650;
+        introTimer = setTimeout(dismissIntro, duration);
+      }
+
+      /* -----------------------------------------------------------------------
          INITIALIZATION
          ----------------------------------------------------------------------- */
       renderAll();
+      startIntro();
     })();
   </script>
 </body>
