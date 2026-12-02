@@ -596,7 +596,8 @@
       animation: introFadeIn 500ms ease 760ms forwards;
     }
 
-    /* Main stage waits softly beneath overlay, then glides into place */
+    /* Stage choreography: Intro -> Mode Stage (Chooser / Negotiate) -> Counter */
+    body.intro-active > #mode-stage,
     body.intro-active > header,
     body.intro-active > main {
       opacity: 0;
@@ -604,10 +605,89 @@
       pointer-events: none;
     }
 
-    body.intro-revealing > header,
-    body.intro-revealing > main {
-      transition: opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
-                  transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+    body.mode-stage-active > header,
+    body.mode-stage-active > main {
+      opacity: 0;
+      transform: translateY(10px) scale(0.988);
+      pointer-events: none;
+    }
+
+    body.intro-revealing > #mode-stage,
+    body.stage-revealing > header,
+    body.stage-revealing > main {
+      transition: opacity 560ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 620ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #mode-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      overflow-y: auto;
+      background-color: var(--bg);
+      background-image: var(--bg-radial);
+      opacity: 1;
+      transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    #mode-stage.is-exiting {
+      opacity: 0;
+      transform: scale(0.985);
+      pointer-events: none;
+    }
+
+    #mode-stage.is-hidden {
+      display: none;
+    }
+
+    .mode-option-card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-btn);
+      transition: background-color 200ms ease,
+                  border-color 200ms ease,
+                  transform 220ms cubic-bezier(0.22, 1.25, 0.36, 1),
+                  box-shadow 220ms ease;
+    }
+
+    .mode-option-card:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+      transform: translateY(-3px) scale(1.015);
+    }
+
+    .mode-option-card:active {
+      background-color: var(--surface-active);
+      transform: translateY(0) scale(0.975);
+    }
+
+    @keyframes panelFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .animate-panel-in {
+      animation: panelFadeUp 340ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes thinkingPulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.975); }
+    }
+
+    .animate-thinking {
+      animation: thinkingPulse 520ms ease-in-out infinite;
     }
 
     @keyframes introGlowBreath {
@@ -661,15 +741,20 @@
         stroke-dashoffset: 0 !important;
       }
 
+      body.intro-active > #mode-stage,
       body.intro-active > header,
-      body.intro-active > main {
+      body.intro-active > main,
+      body.mode-stage-active > header,
+      body.mode-stage-active > main {
         transform: none;
       }
 
       #intro-overlay,
       #intro-overlay .intro-content,
-      body.intro-revealing > header,
-      body.intro-revealing > main {
+      #mode-stage,
+      body.intro-revealing > #mode-stage,
+      body.stage-revealing > header,
+      body.stage-revealing > main {
         transition-duration: 240ms !important;
       }
 
@@ -680,7 +765,7 @@
     }
   </style>
 </head>
-<body class="flex flex-col min-h-[100dvh] selection:bg-white/20 intro-active">
+<body class="flex flex-col min-h-[100dvh] selection:bg-white/20 intro-active mode-stage-active">
 
   <!-- =========================================================================
        INTRO WELCOME OVERLAY
@@ -715,6 +800,196 @@
       <span class="intro-skip-hint">Click or press any key to continue</span>
     </div>
   </div>
+
+  <!-- =========================================================================
+       POST-INTRO MODE CHOOSER & SCOOP NEGOTIATION STAGE
+       ========================================================================= -->
+  <section id="mode-stage"
+           aria-label="Start mode selection and scoop negotiation"
+           class="subtle-scroll">
+
+    <!-- Panel 1: Two-Option Start Screen ("Negotiate" vs "Counter") -->
+    <div id="chooser-panel" class="w-full max-w-2xl mx-auto my-auto flex flex-col items-center text-center py-6">
+      <span class="px-3 py-1 rounded-full text-[11px] font-semibold uppercase tracking-widest t-surface t-muted mb-3">
+        Choose Mode
+      </span>
+      <h2 class="text-2xl sm:text-4xl font-bold tracking-tight">
+        Ready, Nathan?
+      </h2>
+      <p class="text-sm sm:text-base t-muted mt-2 max-w-md">
+        Negotiate today's scoop goal first, or head straight into your counter.
+      </p>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5 w-full mt-8">
+        <!-- Option 1: Negotiate -->
+        <button id="btn-choose-negotiate"
+                type="button"
+                class="mode-option-card group rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl t-accent-pill flex items-center justify-center mb-4 shadow-md transition-transform duration-200 group-hover:scale-105">
+            <!-- Scoop / Scale Spark Icon -->
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m-7-9H2m20 0h-3M6.34 6.34L4.22 4.22m15.56 15.56l-2.12-2.12M17.66 6.34l2.12-2.12M6.34 17.66l-2.12 2.12" />
+              <circle cx="12" cy="12" r="4" />
+            </svg>
+          </div>
+          <span class="text-xl sm:text-2xl font-bold tracking-tight">Negotiate</span>
+          <span class="text-xs sm:text-sm t-muted mt-1.5 leading-relaxed">
+            Bargain for the number of scoops to set your counter goal
+          </span>
+          <span class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full t-surface t-muted group-hover:text-current transition-colors">
+            Make a deal
+            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </button>
+
+        <!-- Option 2: Counter -->
+        <button id="btn-choose-counter"
+                type="button"
+                class="mode-option-card group rounded-3xl p-6 sm:p-8 flex flex-col items-center text-center cursor-pointer">
+          <div class="w-14 h-14 rounded-2xl t-surface flex items-center justify-center mb-4 transition-transform duration-200 group-hover:scale-105">
+            <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+            </svg>
+          </div>
+          <span class="text-xl sm:text-2xl font-bold tracking-tight">Counter</span>
+          <span class="text-xs sm:text-sm t-muted mt-1.5 leading-relaxed">
+            Jump straight into counting with full controls
+          </span>
+          <span class="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1 rounded-full t-surface t-muted group-hover:text-current transition-colors">
+            Open counter
+            <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel 2: Interactive Scoop Negotiation Card -->
+    <div id="negotiate-panel" class="hidden w-full max-w-lg mx-auto my-auto py-4">
+      <div class="t-modal-card rounded-3xl p-5 sm:p-7 shadow-2xl flex flex-col">
+
+        <!-- Top Bar: Back Button + Offer Rounds Indicator -->
+        <div class="flex items-center justify-between gap-2 mb-4">
+          <button id="btn-neg-back"
+                  type="button"
+                  class="t-surface-interactive px-3 py-1.5 rounded-full text-xs font-medium flex items-center gap-1.5 t-muted hover:text-current">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+            </svg>
+            <span id="neg-back-label">Modes</span>
+          </button>
+
+          <div id="neg-rounds-wrap" class="flex items-center gap-2 text-xs font-medium t-muted tabular-nums-strict">
+            <span id="neg-rounds-label">3 offers left</span>
+            <div id="neg-rounds-dots" class="flex items-center gap-1" aria-hidden="true"></div>
+          </div>
+        </div>
+
+        <!-- App Offer Hero Display -->
+        <div id="neg-hero-box" class="rounded-2xl t-surface p-5 sm:p-6 text-center flex flex-col items-center">
+          <span id="neg-status-badge"
+                class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold uppercase tracking-wider t-surface t-muted">
+            Initial Offer
+          </span>
+
+          <div class="mt-2 flex items-baseline justify-center gap-2">
+            <span id="neg-app-offer" class="text-6xl sm:text-7xl font-extrabold tracking-tight tabular-nums-strict">
+              20
+            </span>
+            <span id="neg-app-unit" class="text-lg sm:text-xl font-semibold t-muted">
+              scoops
+            </span>
+          </div>
+
+          <p id="neg-dialogue"
+             aria-live="polite"
+             class="mt-3 text-sm sm:text-base font-medium leading-snug max-w-sm">
+            How about 20 scoops today, Nathan?
+          </p>
+
+          <!-- Compact Offer Trail -->
+          <div id="neg-history" class="hidden mt-3.5 flex-wrap items-center justify-center gap-1.5"></div>
+        </div>
+
+        <!-- Active Bargaining Controls -->
+        <div id="neg-controls" class="mt-5 space-y-4">
+          <div>
+            <div class="flex items-center justify-between text-xs font-semibold mb-1.5">
+              <label for="neg-offer-input" class="uppercase tracking-wider t-muted">Your Counter-Offer</label>
+              <span id="neg-chance-label" class="tabular-nums-strict font-semibold">Worth a try</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full overflow-hidden mb-3.5" style="background-color: var(--progress-track);">
+              <div id="neg-chance-bar"
+                   class="h-full rounded-full transition-all duration-200 ease-out"
+                   style="width: 45%; background-color: var(--progress-fill);">
+              </div>
+            </div>
+
+            <!-- Minus / Offer Input / Plus -->
+            <div class="flex items-center justify-center gap-3 sm:gap-4">
+              <button id="neg-btn-dec"
+                      type="button"
+                      aria-label="Decrease scoop offer"
+                      class="counter-circle-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" d="M5 12h14" />
+                </svg>
+              </button>
+
+              <div class="flex-1 max-w-[160px]">
+                <input id="neg-offer-input"
+                       type="text"
+                       inputmode="numeric"
+                       autocomplete="off"
+                       aria-label="Your scoop offer"
+                       value="16"
+                       class="w-full py-2.5 px-3 rounded-2xl text-center text-2xl sm:text-3xl font-bold tabular-nums-strict t-input" />
+              </div>
+
+              <button id="neg-btn-inc"
+                      type="button"
+                      aria-label="Increase scoop offer"
+                      class="counter-circle-btn w-12 h-12 sm:w-14 sm:h-14 rounded-full flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Submit Counter-Offer & Direct Accept Buttons -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+            <button id="neg-btn-submit"
+                    type="button"
+                    class="w-full py-3 px-4 rounded-2xl text-sm font-semibold t-accent-pill hover:opacity-90 active:scale-[0.98] transition-all">
+              Offer 16 Scoops
+            </button>
+            <button id="neg-btn-accept-app"
+                    type="button"
+                    class="w-full py-3 px-4 rounded-2xl text-sm font-semibold t-surface-interactive">
+              Accept 20 Scoops
+            </button>
+          </div>
+        </div>
+
+        <!-- Resolved State Footer (Shown once a deal is struck or final offer locked) -->
+        <div id="neg-resolved" class="hidden mt-5 flex-col gap-2.5">
+          <button id="neg-btn-start-counter"
+                  type="button"
+                  class="w-full py-3.5 px-5 rounded-2xl text-sm sm:text-base font-semibold t-accent-pill hover:opacity-90 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+            <span id="neg-start-btn-label">Start Counting · 20 Scoops</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </section>
 
   <!-- =========================================================================
        TOP MINIMAL TRANSLUCENT HEADER BAR
@@ -758,8 +1033,20 @@
       </div>
     </div>
 
-    <!-- Right: Info/Shortcuts, Reset, Settings -->
+    <!-- Right: Negotiate, Info/Shortcuts, Reset, Settings -->
     <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-open-negotiate"
+              type="button"
+              aria-label="Negotiate scoop goal"
+              title="Negotiate Scoops (N)"
+              class="t-surface-interactive flex items-center justify-center w-10 h-10 sm:w-auto sm:px-3.5 rounded-full gap-1.5 text-xs font-semibold">
+        <svg class="w-[17px] h-[17px] shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v3m0 12v3m-7-9H2m20 0h-3M6.34 6.34L4.22 4.22m15.56 15.56l-2.12-2.12M17.66 6.34l2.12-2.12M6.34 17.66l-2.12 2.12" />
+          <circle cx="12" cy="12" r="4" />
+        </svg>
+        <span class="hidden sm:inline">Negotiate</span>
+      </button>
+
       <button id="btn-open-info"
               type="button"
               aria-label="Keyboard shortcuts and info"
@@ -1222,6 +1509,11 @@
             <span>Cycle Number Base</span>
             <kbd class="px-2 py-0.5 rounded-lg text-xs font-mono t-surface">B</kbd>
           </div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl t-surface">
+            <span>Negotiate Scoop Goal</span>
+            <kbd class="px-2 py-0.5 rounded-lg text-xs font-mono t-surface">N</kbd>
+          </div>
         </div>
 
         <!-- Pro Tips -->
@@ -1365,12 +1657,41 @@
         html: document.documentElement,
         // Intro overlay
         introOverlay: document.getElementById('intro-overlay'),
+        // Post-intro Mode Chooser & Negotiate stage
+        modeStage: document.getElementById('mode-stage'),
+        chooserPanel: document.getElementById('chooser-panel'),
+        negotiatePanel: document.getElementById('negotiate-panel'),
+        btnChooseNegotiate: document.getElementById('btn-choose-negotiate'),
+        btnChooseCounter: document.getElementById('btn-choose-counter'),
+        btnNegBack: document.getElementById('btn-neg-back'),
+        negBackLabel: document.getElementById('neg-back-label'),
+        negRoundsWrap: document.getElementById('neg-rounds-wrap'),
+        negRoundsLabel: document.getElementById('neg-rounds-label'),
+        negRoundsDots: document.getElementById('neg-rounds-dots'),
+        negHeroBox: document.getElementById('neg-hero-box'),
+        negStatusBadge: document.getElementById('neg-status-badge'),
+        negAppOffer: document.getElementById('neg-app-offer'),
+        negAppUnit: document.getElementById('neg-app-unit'),
+        negDialogue: document.getElementById('neg-dialogue'),
+        negHistory: document.getElementById('neg-history'),
+        negControls: document.getElementById('neg-controls'),
+        negChanceLabel: document.getElementById('neg-chance-label'),
+        negChanceBar: document.getElementById('neg-chance-bar'),
+        negBtnDec: document.getElementById('neg-btn-dec'),
+        negOfferInput: document.getElementById('neg-offer-input'),
+        negBtnInc: document.getElementById('neg-btn-inc'),
+        negBtnSubmit: document.getElementById('neg-btn-submit'),
+        negBtnAcceptApp: document.getElementById('neg-btn-accept-app'),
+        negResolved: document.getElementById('neg-resolved'),
+        negBtnStartCounter: document.getElementById('neg-btn-start-counter'),
+        negStartBtnLabel: document.getElementById('neg-start-btn-label'),
         // Header
         btnOpenDrawer: document.getElementById('btn-open-drawer'),
         counterCountBadge: document.getElementById('counter-count-badge'),
         titleDisplay: document.getElementById('title-display'),
         titleText: document.getElementById('title-text'),
         titleInput: document.getElementById('title-input'),
+        btnOpenNegotiate: document.getElementById('btn-open-negotiate'),
         btnOpenInfo: document.getElementById('btn-open-info'),
         btnReset: document.getElementById('btn-reset'),
         btnOpenSettings: document.getElementById('btn-open-settings'),
@@ -1451,6 +1772,7 @@
           count: 0,
           step: 1,
           goal: null, // null or positive/non-zero integer up to 1T
+          isScoopGoal: false,
           theme: 'midnight',
           base: 10, // 10 | 2 | 16
           ...overrides,
@@ -1508,6 +1830,7 @@
               count: safeCount,
               step: safeStep,
               goal: safeGoal,
+              isScoopGoal: Boolean(c.isScoopGoal && safeGoal !== null),
               theme: safeTheme,
               base: safeBase,
             };
@@ -1529,6 +1852,11 @@
       let isIntroActive = Boolean(el.introOverlay);
       let introTimer = null;
       let introCleanupTimer = null;
+      let currentScreen = 'chooser'; // 'chooser' | 'negotiate' | 'counter'
+      let negotiateReturnTo = 'chooser'; // 'chooser' | 'counter'
+      let modeStageCleanupTimer = null;
+      let negThinkingTimer = null;
+      let negState = null;
       let isInlineEditing = false;
       let isTitleEditing = false;
       let activeModal = null; // 'settings' | 'info' | 'drawer' | null
@@ -1976,11 +2304,16 @@
       }
 
       function triggerGoalCelebration() {
+        const ctr = getActiveCounter();
         playSound('goal');
         el.counterValue.classList.remove('animate-goal-pulse');
         void el.counterValue.offsetWidth;
         el.counterValue.classList.add('animate-goal-pulse');
-        showToast('Goal reached!', null, 2800);
+        const msg =
+          ctr.isScoopGoal && ctr.goal
+            ? `All ${formatNumber(ctr.goal, ctr.base)} scoops done! Nice job, Nathan!`
+            : 'Goal reached!';
+        showToast(msg, null, 3200);
       }
 
       /**
@@ -2295,11 +2628,12 @@
           const pctDisplay = pctRaw >= 100 ? '100%' : pctRaw <= 0 ? '0%' : `${pctRaw.toFixed(pctRaw < 10 ? 1 : 0)}%`;
           const goalReached = ctr.count >= ctr.goal;
           const goalFormatted = formatNumber(ctr.goal, ctr.base);
+          const unitSuffix = ctr.isScoopGoal ? ' scoops' : '';
 
           el.goalContainer.classList.remove('hidden');
           el.goalLabel.textContent = goalReached
-            ? `Goal reached · ${goalFormatted}`
-            : `Goal: ${goalFormatted}`;
+            ? `Goal reached · ${goalFormatted}${unitSuffix}`
+            : `Goal: ${goalFormatted}${unitSuffix}`;
           el.goalPercent.textContent = pctDisplay;
           el.goalBar.style.width = `${pctClamped}%`;
         } else {
@@ -2472,6 +2806,7 @@
               count: ctr.count,
               step: ctr.step,
               goal: ctr.goal,
+              isScoopGoal: Boolean(ctr.isScoopGoal),
               theme: ctr.theme,
               base: ctr.base,
             });
@@ -2950,6 +3285,7 @@
         if (!rawGoal) {
           el.settingGoalError.classList.add('hidden');
           ctr.goal = null;
+          ctr.isScoopGoal = false;
           el.settingGoal.value = '';
         } else {
           const goalRes = parseSmartNumber(rawGoal, {
@@ -2961,9 +3297,13 @@
           if (goalRes.valid && goalRes.value === 0) {
             el.settingGoalError.classList.add('hidden');
             ctr.goal = null;
+            ctr.isScoopGoal = false;
             el.settingGoal.value = '';
           } else if (goalRes.valid && goalRes.value >= 1) {
             el.settingGoalError.classList.add('hidden');
+            if (ctr.goal !== goalRes.value) {
+              ctr.isScoopGoal = false;
+            }
             ctr.goal = goalRes.value;
             el.settingGoal.value = formatNumber(goalRes.value, ctr.base);
           } else {
@@ -3068,6 +3408,529 @@
       });
 
       /* -----------------------------------------------------------------------
+         MODE CHOOSER & SCOOP NEGOTIATION ENGINE
+         ----------------------------------------------------------------------- */
+      const NEG_MIN_GOAL = 15;
+      const NEG_MAX_GOAL = 25;
+      const NEG_MIN_ACCEPTABLE = 10;
+      const NEG_MAX_ROUNDS = 3;
+
+      function randomIntInclusive(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      }
+
+      function pickRandom(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      /**
+       * Computes probability of accepting `offer` given `initialOffer` (15..25)
+       * and `currentAppOffer` (15..initialOffer):
+       * - Strictly 0 for any offer < 10 (no offer under 10 is ever accepted)
+       * - Strictly 0 for offers > 25 (keeps scoop goal within sane bounds)
+       * - 1 (100%) when offer >= currentAppOffer (up to 25)
+       * - Smoothly & monotonically higher the closer `offer` is to `initialOffer`
+       */
+      function getOfferAcceptProbability(offer, initialOffer, currentAppOffer) {
+        if (!Number.isFinite(offer) || offer < NEG_MIN_ACCEPTABLE || offer > NEG_MAX_GOAL) {
+          return 0;
+        }
+        if (offer >= currentAppOffer) {
+          return 1;
+        }
+        const closeness = (offer - 8) / (initialOffer - 8);
+        return Math.max(0.04, Math.min(0.95, Math.pow(closeness, 1.5)));
+      }
+
+      function createFreshNegotiation() {
+        const initialOffer = randomIntInclusive(NEG_MIN_GOAL, NEG_MAX_GOAL);
+        const suggestedCounter = Math.max(NEG_MIN_ACCEPTABLE, initialOffer - 4);
+        const openers = [
+          `How about ${initialOffer} scoops today, Nathan?`,
+          `I'm thinking ${initialOffer} scoops sounds like the right goal.`,
+          `Let's aim for ${initialOffer} scoops! Deal, or want to counter?`,
+          `My opening offer is ${initialOffer} scoops. What do you say?`,
+        ];
+        return {
+          initialOffer,
+          currentAppOffer: initialOffer,
+          roundsUsed: 0,
+          status: 'active', // 'active' | 'accepted' | 'final'
+          agreedGoal: null,
+          isThinking: false,
+          dialogue: pickRandom(openers),
+          history: [],
+          draftOffer: suggestedCounter,
+        };
+      }
+
+      function pulseNegotiateHero(animClass) {
+        el.negHeroBox.classList.remove('animate-bound-shake', 'animate-goal-pulse');
+        void el.negHeroBox.offsetWidth;
+        el.negHeroBox.classList.add(animClass);
+      }
+
+      function renderNegotiateOfferMeter() {
+        if (!negState || negState.status !== 'active') return;
+        const raw = el.negOfferInput.value.trim();
+        const isWhole = /^-?\d+$/.test(raw);
+        const offer = isWhole ? parseInt(raw, 10) : NaN;
+
+        if (!isWhole) {
+          el.negChanceLabel.textContent = 'Enter a number (10–25)';
+          el.negChanceLabel.style.color = 'var(--fg-muted)';
+          el.negChanceBar.style.width = '0%';
+          el.negChanceBar.style.backgroundColor = 'var(--progress-fill)';
+          el.negBtnSubmit.textContent = 'Make Offer';
+          return;
+        }
+
+        const unitWord = Math.abs(offer) === 1 ? 'Scoop' : 'Scoops';
+
+        if (offer < NEG_MIN_ACCEPTABLE) {
+          el.negChanceLabel.textContent = 'No chance · Min 10 scoops';
+          el.negChanceLabel.style.color = 'var(--danger)';
+          el.negChanceBar.style.width = '0%';
+          el.negChanceBar.style.backgroundColor = 'var(--danger)';
+          el.negBtnSubmit.textContent = `Offer ${offer} ${unitWord}`;
+          return;
+        }
+
+        if (offer > NEG_MAX_GOAL) {
+          el.negChanceLabel.textContent = 'Too high · 25 scoops max';
+          el.negChanceLabel.style.color = 'var(--danger)';
+          el.negChanceBar.style.width = '0%';
+          el.negChanceBar.style.backgroundColor = 'var(--danger)';
+          el.negBtnSubmit.textContent = `Offer ${offer} ${unitWord}`;
+          return;
+        }
+
+        if (offer >= negState.currentAppOffer) {
+          el.negChanceLabel.textContent = 'Instant deal!';
+          el.negChanceLabel.style.color = 'var(--success)';
+          el.negChanceBar.style.width = '100%';
+          el.negChanceBar.style.backgroundColor = 'var(--success)';
+          el.negBtnSubmit.textContent = `Agree to ${offer} Scoops`;
+          return;
+        }
+
+        const prob = getOfferAcceptProbability(offer, negState.initialOffer, negState.currentAppOffer);
+        let label = 'Very likely!';
+        if (prob < 0.22) label = 'Long shot';
+        else if (prob < 0.45) label = 'Worth a try';
+        else if (prob < 0.68) label = 'Good chance';
+
+        el.negChanceLabel.textContent = label;
+        el.negChanceLabel.style.color = prob >= 0.6 ? 'var(--success)' : 'var(--fg-muted)';
+        el.negChanceBar.style.width = `${Math.max(6, Math.round(prob * 100))}%`;
+        el.negChanceBar.style.backgroundColor = prob >= 0.6 ? 'var(--success)' : 'var(--progress-fill)';
+        el.negBtnSubmit.textContent = `Offer ${offer} Scoops`;
+      }
+
+      function renderNegotiatePanel() {
+        if (!negState) negState = createFreshNegotiation();
+
+        el.negBackLabel.textContent = negotiateReturnTo === 'counter' ? 'Counter' : 'Modes';
+
+        // Rounds left & dots
+        const roundsLeft = Math.max(0, NEG_MAX_ROUNDS - negState.roundsUsed);
+        if (negState.status === 'active') {
+          el.negRoundsWrap.classList.remove('hidden');
+          el.negRoundsLabel.textContent =
+            roundsLeft === 1 ? '1 offer left' : `${roundsLeft} offers left`;
+          el.negRoundsDots.innerHTML = '';
+          for (let i = 0; i < NEG_MAX_ROUNDS; i++) {
+            const dot = document.createElement('span');
+            const used = i >= roundsLeft;
+            dot.className = 'w-2 h-2 rounded-full transition-opacity';
+            dot.style.backgroundColor = 'var(--fg)';
+            dot.style.opacity = used ? '0.2' : '0.85';
+            el.negRoundsDots.appendChild(dot);
+          }
+        } else {
+          el.negRoundsWrap.classList.add('hidden');
+        }
+
+        // Status badge & hero scoop figure
+        const displayScoops =
+          negState.status === 'active'
+            ? negState.currentAppOffer
+            : negState.agreedGoal || negState.currentAppOffer;
+
+        el.negAppOffer.textContent = String(displayScoops);
+        el.negAppOffer.classList.toggle('animate-thinking', negState.isThinking);
+        el.negDialogue.textContent = negState.dialogue;
+
+        if (negState.status === 'accepted') {
+          el.negStatusBadge.textContent = 'Deal Agreed!';
+          el.negStatusBadge.style.color = 'var(--success)';
+        } else if (negState.status === 'final') {
+          el.negStatusBadge.textContent = `Final Offer · Started at ${negState.initialOffer}`;
+          el.negStatusBadge.style.color = 'var(--fg-muted)';
+        } else if (negState.currentAppOffer < negState.initialOffer) {
+          el.negStatusBadge.textContent = `Counter-Offer · Initial ${negState.initialOffer}`;
+          el.negStatusBadge.style.color = 'var(--fg-muted)';
+        } else {
+          el.negStatusBadge.textContent = 'Initial Offer';
+          el.negStatusBadge.style.color = 'var(--fg-muted)';
+        }
+
+        // History badges
+        if (negState.history.length > 0) {
+          el.negHistory.innerHTML = '';
+          el.negHistory.classList.remove('hidden');
+          el.negHistory.classList.add('flex');
+          negState.history.forEach((item) => {
+            const pill = document.createElement('span');
+            pill.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold tabular-nums-strict t-surface';
+            pill.style.color = item.accepted ? 'var(--success)' : 'var(--fg-muted)';
+            pill.textContent = `${item.offer} ${item.accepted ? '✓' : '✕'}`;
+            el.negHistory.appendChild(pill);
+          });
+        } else {
+          el.negHistory.classList.add('hidden');
+          el.negHistory.classList.remove('flex');
+        }
+
+        // Active bargaining controls vs resolved start CTA
+        if (negState.status === 'active') {
+          el.negControls.classList.remove('hidden');
+          el.negResolved.classList.add('hidden');
+          el.negResolved.classList.remove('flex');
+
+          el.negBtnAcceptApp.textContent = `Accept ${negState.currentAppOffer} Scoops`;
+          const controlsDisabled = negState.isThinking;
+          el.negBtnDec.disabled = controlsDisabled;
+          el.negBtnInc.disabled = controlsDisabled;
+          el.negOfferInput.disabled = controlsDisabled;
+          el.negBtnSubmit.disabled = controlsDisabled;
+          el.negBtnAcceptApp.disabled = controlsDisabled;
+
+          renderNegotiateOfferMeter();
+        } else {
+          el.negControls.classList.add('hidden');
+          el.negResolved.classList.remove('hidden');
+          el.negResolved.classList.add('flex');
+          el.negStartBtnLabel.textContent = `Start Counting · ${displayScoops} Scoops`;
+        }
+      }
+
+      function stepDraftOffer(delta) {
+        if (!negState || negState.status !== 'active' || negState.isThinking) return;
+        const raw = el.negOfferInput.value.trim();
+        const current = /^-?\d+$/.test(raw) ? parseInt(raw, 10) : negState.draftOffer;
+        const next = clampInt(current + delta, 1, NEG_MAX_GOAL);
+        negState.draftOffer = next;
+        el.negOfferInput.value = String(next);
+        renderNegotiateOfferMeter();
+        playSound(delta > 0 ? 'inc' : 'dec');
+      }
+
+      function finalizeDirectDeal(agreedScoops, reason = 'direct') {
+        if (!negState || negState.isThinking) return;
+        clearTimeout(negThinkingTimer);
+        negState.status = 'accepted';
+        negState.agreedGoal = agreedScoops;
+        negState.history.push({ offer: agreedScoops, accepted: true });
+        negState.dialogue =
+          reason === 'generous'
+            ? `Whoa, even more scoops? Deal — ${agreedScoops} scoops locked in!`
+            : `Awesome! ${agreedScoops} scoops it is — ready when you are!`;
+
+        playSound('goal');
+        renderNegotiatePanel();
+        pulseNegotiateHero('animate-goal-pulse');
+        requestAnimationFrame(() => el.negBtnStartCounter.focus());
+      }
+
+      function submitNegotiationOffer() {
+        if (!negState || negState.status !== 'active' || negState.isThinking) return;
+
+        const raw = el.negOfferInput.value.trim();
+        if (!/^-?\d+$/.test(raw)) {
+          playSound('limit');
+          negState.dialogue = 'Enter a whole number of scoops first!';
+          renderNegotiatePanel();
+          pulseNegotiateHero('animate-bound-shake');
+          return;
+        }
+
+        const offer = parseInt(raw, 10);
+
+        // Hard floor: no offer under 10 should ever be accepted
+        if (offer < NEG_MIN_ACCEPTABLE) {
+          playSound('limit');
+          negState.dialogue =
+            offer <= 0
+              ? 'Zero scoops?! Nice try, Nathan — nothing under 10 scoops!'
+              : `${offer} scoops?! Out of the question — nothing under 10 will be accepted!`;
+          renderNegotiatePanel();
+          pulseNegotiateHero('animate-bound-shake');
+          return;
+        }
+
+        // Upper guard: keep scoop goal <= 25
+        if (offer > NEG_MAX_GOAL) {
+          playSound('limit');
+          negState.dialogue = `Whoa, ${offer} scoops is over the 25-scoop max! Pick 10 to 25.`;
+          renderNegotiatePanel();
+          pulseNegotiateHero('animate-bound-shake');
+          return;
+        }
+
+        // Matching or beating the app's current offer is an instant deal
+        if (offer >= negState.currentAppOffer) {
+          finalizeDirectDeal(offer, offer > negState.currentAppOffer ? 'generous' : 'matched');
+          return;
+        }
+
+        // Random acceptance roll weighted by closeness to initialOffer
+        const prob = getOfferAcceptProbability(offer, negState.initialOffer, negState.currentAppOffer);
+        const repeatedSame =
+          negState.history.length > 0 &&
+          negState.history[negState.history.length - 1].offer === offer;
+
+        negState.isThinking = true;
+        negState.dialogue = repeatedSame
+          ? `Asking for ${offer} scoops again? Hmm, let me reconsider...`
+          : `Hmm, ${offer} scoops... let me think...`;
+        playSound('soft');
+        renderNegotiatePanel();
+
+        const prefersReduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const suspenseMs = prefersReduced ? 140 : 440;
+
+        clearTimeout(negThinkingTimer);
+        negThinkingTimer = setTimeout(() => {
+          if (!negState) return;
+          negState.isThinking = false;
+          negState.roundsUsed += 1;
+
+          const accepted = Math.random() < prob;
+          negState.history.push({ offer, accepted });
+
+          if (accepted) {
+            negState.status = 'accepted';
+            negState.agreedGoal = offer;
+            if (prob < 0.25) {
+              negState.dialogue = `Whoa, lucky break! Alright Nathan, deal at ${offer} scoops!`;
+            } else if (prob < 0.55) {
+              negState.dialogue = `You drive a hard bargain, Nathan! Deal — ${offer} scoops!`;
+            } else {
+              negState.dialogue = `That's close enough for me! Deal at ${offer} scoops!`;
+            }
+            playSound('goal');
+            renderNegotiatePanel();
+            pulseNegotiateHero('animate-goal-pulse');
+            requestAnimationFrame(() => el.negBtnStartCounter.focus());
+            return;
+          }
+
+          // Offer rejected
+          const roundsLeft = NEG_MAX_ROUNDS - negState.roundsUsed;
+
+          if (roundsLeft > 0) {
+            // App may soften slightly while staying strictly within [15, 25] and > rejected offer
+            const prevAppOffer = negState.currentAppOffer;
+            const minConcessionTarget = Math.max(NEG_MIN_GOAL, offer + 1);
+            if (prevAppOffer > minConcessionTarget) {
+              if (offer >= 14 && Math.random() < 0.72) {
+                const drop = prevAppOffer - offer >= 5 && Math.random() < 0.4 ? 2 : 1;
+                negState.currentAppOffer = Math.max(minConcessionTarget, prevAppOffer - drop);
+              } else if (offer >= 11 && Math.random() < 0.4) {
+                negState.currentAppOffer = Math.max(minConcessionTarget, prevAppOffer - 1);
+              }
+            }
+
+            const dropped = negState.currentAppOffer < prevAppOffer;
+            if (dropped) {
+              negState.dialogue = `${offer} is a bit low, but I can come down to ${negState.currentAppOffer} scoops!`;
+            } else if (offer <= 12) {
+              negState.dialogue = `${offer} scoops is way too low! Still looking for ${negState.currentAppOffer} scoops.`;
+            } else {
+              negState.dialogue = `Ooh, can't quite do ${offer} scoops. How about ${negState.currentAppOffer}?`;
+            }
+
+            // Suggest +1 scoop on the input for smooth upward bargaining
+            const nextSuggested = Math.min(negState.currentAppOffer - 1, offer + 1);
+            negState.draftOffer = nextSuggested;
+            el.negOfferInput.value = String(nextSuggested);
+
+            playSound('limit');
+            renderNegotiatePanel();
+            pulseNegotiateHero('animate-bound-shake');
+          } else {
+            // Final round exhausted -> lock in app's final offer (strictly 15..25)
+            const minFinal = Math.max(NEG_MIN_GOAL, offer + 1);
+            if (offer >= 14 && negState.currentAppOffer > minFinal && Math.random() < 0.5) {
+              negState.currentAppOffer = Math.max(minFinal, negState.currentAppOffer - 1);
+            }
+            negState.status = 'final';
+            negState.agreedGoal = negState.currentAppOffer;
+            negState.dialogue = `No deal on ${offer} — negotiations are closed! Final goal: ${negState.agreedGoal} scoops.`;
+
+            playSound('limit');
+            renderNegotiatePanel();
+            pulseNegotiateHero('animate-bound-shake');
+            requestAnimationFrame(() => el.negBtnStartCounter.focus());
+          }
+        }, suspenseMs);
+      }
+
+      function showChooserScreen() {
+        clearTimeout(modeStageCleanupTimer);
+        currentScreen = 'chooser';
+        document.body.classList.add('mode-stage-active');
+        el.modeStage.classList.remove('is-hidden', 'is-exiting');
+        el.negotiatePanel.classList.add('hidden');
+        el.chooserPanel.classList.remove('hidden');
+        el.chooserPanel.classList.remove('animate-panel-in');
+        void el.chooserPanel.offsetWidth;
+        el.chooserPanel.classList.add('animate-panel-in');
+      }
+
+      function openNegotiateScreen(fromScreen = 'chooser') {
+        if (isInlineEditing) closeInlineCounterEdit(true);
+        if (activeModal) closeModals();
+        clearTimeout(modeStageCleanupTimer);
+
+        negotiateReturnTo = fromScreen;
+        currentScreen = 'negotiate';
+
+        // Start a fresh negotiation if none exists or previous one already concluded
+        if (!negState || negState.status !== 'active') {
+          negState = createFreshNegotiation();
+          el.negOfferInput.value = String(negState.draftOffer);
+        }
+
+        const wasHidden = el.modeStage.classList.contains('is-hidden');
+        document.body.classList.add('mode-stage-active');
+        el.chooserPanel.classList.add('hidden');
+        el.negotiatePanel.classList.remove('hidden');
+        el.negotiatePanel.classList.remove('animate-panel-in');
+
+        if (wasHidden) {
+          el.modeStage.classList.remove('is-hidden');
+          el.modeStage.classList.add('is-exiting');
+          requestAnimationFrame(() => {
+            el.modeStage.classList.remove('is-exiting');
+          });
+        } else {
+          el.modeStage.classList.remove('is-exiting');
+        }
+
+        void el.negotiatePanel.offsetWidth;
+        el.negotiatePanel.classList.add('animate-panel-in');
+
+        renderNegotiatePanel();
+        playSound('soft');
+      }
+
+      function enterCounterStage() {
+        clearTimeout(negThinkingTimer);
+        if (negState) negState.isThinking = false;
+        currentScreen = 'counter';
+
+        document.body.classList.add('stage-revealing');
+        requestAnimationFrame(() => {
+          el.modeStage.classList.add('is-exiting');
+          document.body.classList.remove('mode-stage-active');
+        });
+
+        const prefersReduced =
+          window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const delay = prefersReduced ? 250 : 480;
+
+        clearTimeout(modeStageCleanupTimer);
+        modeStageCleanupTimer = setTimeout(() => {
+          if (currentScreen === 'counter') {
+            el.modeStage.classList.add('is-hidden');
+          }
+          document.body.classList.remove('stage-revealing');
+          fitCounterFontSize();
+        }, delay);
+      }
+
+      function commitNegotiatedGoalAndStart() {
+        if (!negState) {
+          enterCounterStage();
+          return;
+        }
+        const agreed = negState.agreedGoal || negState.currentAppOffer;
+        const ctr = getActiveCounter();
+        ctr.count = 0;
+        ctr.step = 1;
+        ctr.goal = clampInt(agreed, NEG_MIN_ACCEPTABLE, NEG_MAX_GOAL);
+        ctr.isScoopGoal = true;
+
+        negState = null; // Reset session so next Negotiate starts fresh
+        saveState();
+        renderAll();
+        playSound('soft');
+        enterCounterStage();
+        showToast(`Scoop goal set to ${formatNumber(ctr.goal, ctr.base)}!`, null, 2800);
+      }
+
+      // Mode Chooser & Negotiate Event Listeners
+      el.btnChooseNegotiate.addEventListener('click', () => {
+        openNegotiateScreen('chooser');
+      });
+
+      el.btnChooseCounter.addEventListener('click', () => {
+        playSound('soft');
+        enterCounterStage();
+      });
+
+      el.btnOpenNegotiate.addEventListener('click', () => {
+        el.btnOpenNegotiate.blur();
+        openNegotiateScreen('counter');
+      });
+
+      el.btnNegBack.addEventListener('click', () => {
+        if (negState && negState.isThinking) return;
+        playSound('soft');
+        if (negotiateReturnTo === 'counter') {
+          enterCounterStage();
+        } else {
+          showChooserScreen();
+        }
+      });
+
+      el.negBtnDec.addEventListener('click', () => stepDraftOffer(-1));
+      el.negBtnInc.addEventListener('click', () => stepDraftOffer(1));
+
+      el.negOfferInput.addEventListener('input', () => {
+        renderNegotiateOfferMeter();
+      });
+
+      el.negOfferInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          submitNegotiationOffer();
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          stepDraftOffer(1);
+        } else if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          stepDraftOffer(-1);
+        }
+      });
+
+      el.negBtnSubmit.addEventListener('click', () => {
+        submitNegotiationOffer();
+      });
+
+      el.negBtnAcceptApp.addEventListener('click', () => {
+        if (!negState || negState.status !== 'active' || negState.isThinking) return;
+        finalizeDirectDeal(negState.currentAppOffer, 'direct');
+      });
+
+      el.negBtnStartCounter.addEventListener('click', () => {
+        commitNegotiatedGoalAndStart();
+      });
+
+      /* -----------------------------------------------------------------------
          KEYBOARD SHORTCUTS (DISABLED WHILE TYPING INSIDE INPUTS)
          ----------------------------------------------------------------------- */
       function flashButtonVisual(buttons) {
@@ -3088,11 +3951,19 @@
           return;
         }
 
-        // Always let Escape close active modals or inline edits
+        // Always let Escape close active modals, or back out of negotiation
         if (e.key === 'Escape') {
           if (activeModal) {
             e.preventDefault();
             closeModals();
+          } else if (currentScreen === 'negotiate' && !(negState && negState.isThinking)) {
+            e.preventDefault();
+            playSound('soft');
+            if (negotiateReturnTo === 'counter') {
+              enterCounterStage();
+            } else {
+              showChooserScreen();
+            }
           }
           return;
         }
@@ -3108,6 +3979,41 @@
 
         // Ignore global shortcuts if modifier keys (Cmd/Ctrl/Alt) are held
         if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        // Handle shortcuts on post-intro Chooser & Negotiate screens before main counter
+        if (currentScreen === 'chooser') {
+          if (e.key === '1' || e.key === 'n' || e.key === 'N') {
+            e.preventDefault();
+            openNegotiateScreen('chooser');
+          } else if (e.key === '2' || e.key === 'c' || e.key === 'C') {
+            e.preventDefault();
+            playSound('soft');
+            enterCounterStage();
+          }
+          return;
+        }
+
+        if (currentScreen === 'negotiate') {
+          if (!negState || negState.isThinking) return;
+          if (negState.status !== 'active') {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              commitNegotiatedGoalAndStart();
+            }
+            return;
+          }
+          if (e.key === 'ArrowUp' || e.key === 'ArrowRight' || e.key === '+' || e.key === '=') {
+            e.preventDefault();
+            stepDraftOffer(1);
+          } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft' || e.key === '-' || e.key === '_') {
+            e.preventDefault();
+            stepDraftOffer(-1);
+          } else if (e.key === 'Enter' && (!target || target.tagName !== 'BUTTON')) {
+            e.preventDefault();
+            submitNegotiationOffer();
+          }
+          return;
+        }
 
         // If a modal/drawer is open, don't trigger main counter shortcuts
         if (activeModal) return;
@@ -3134,6 +4040,9 @@
         } else if (key === 'b' || key === 'B') {
           e.preventDefault();
           cycleActiveBase();
+        } else if (key === 'n' || key === 'N') {
+          e.preventDefault();
+          openNegotiateScreen('counter');
         } else if (key === '?') {
           e.preventDefault();
           openInfo();

@@ -4,6 +4,7 @@ A minimalist, distraction-free counter web app (`nathan-counter`) supporting exa
 
 ## Features
 
+- Post-intro mode selection with **Negotiate** (bargain for a 15–25 scoop goal with randomized offer acceptance weighted by closeness to the initial offer, rejecting any offer under 10) and **Counter** (jump straight into counting)
 - Exact integer counting up to 1 Trillion (with optional negative values) in **Base 10 (DEC)**, **Base 2 (BIN)**, and **Base 16 (HEX)**
 - Live cross-base conversions (DEC / BIN / HEX) and bit-length readouts
 - Multiple saved counters with independent bases, themes, step sizes, and goals (`localStorage`)
