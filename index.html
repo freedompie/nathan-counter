@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nathan's Counter</title>
 
-  <!-- Google Fonts: Inter for crisp minimalist typography & tabular numerals -->
+  <!-- Google Fonts: Inter for crisp minimalist typography & JetBrains Mono for binary/hex alignment -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS via CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -18,6 +18,7 @@
         extend: {
           fontFamily: {
             sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
           },
         },
       },
@@ -234,6 +235,12 @@
     .tabular-nums-strict {
       font-variant-numeric: tabular-nums;
       font-feature-settings: "tnum" 1;
+    }
+
+    /* Crisp monospace display for Base 2 & Base 16 */
+    .font-radix-mono {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      letter-spacing: -0.02em;
     }
 
     /* Theme-aware utility classes */
@@ -521,6 +528,30 @@
       <!-- Centerpiece Number Display + Readout + Goal Bar -->
       <div class="w-full flex-1 min-w-0 flex flex-col items-center justify-center text-center">
 
+        <!-- Number Base Switcher (DEC / BIN / HEX) -->
+        <div class="mb-2 sm:mb-3 inline-flex items-center p-1 rounded-full t-surface"
+             role="group"
+             aria-label="Number base">
+          <button type="button"
+                  data-base="10"
+                  class="base-pill px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider transition-all"
+                  title="Decimal · Base 10 (B to cycle)">
+            DEC
+          </button>
+          <button type="button"
+                  data-base="2"
+                  class="base-pill px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider transition-all"
+                  title="Binary · Base 2 (B to cycle)">
+            BIN
+          </button>
+          <button type="button"
+                  data-base="16"
+                  class="base-pill px-3.5 py-1 rounded-full text-xs font-semibold tracking-wider transition-all"
+                  title="Hexadecimal · Base 16 (B to cycle)">
+            HEX
+          </button>
+        </div>
+
         <!-- Auto-Scaling Counter Display Wrapper -->
         <div id="counter-measure-box" class="w-full flex items-center justify-center min-h-[120px] sm:min-h-[160px] md:min-h-[210px] relative">
           <!-- Click-to-edit Counter Number -->
@@ -544,14 +575,14 @@
                    placeholder="e.g. 500b or 1,000,000"
                    class="tabular-nums-strict font-bold text-center w-full max-w-3xl bg-transparent border-b-2 pb-1 focus:outline-none"
                    style="border-color: var(--border-strong); color: var(--fg);" />
-            <p class="text-xs t-muted">Press Enter to apply · Supports commas &amp; shorthand (10k, 2.5m, 500b, 1t)</p>
+            <p id="counter-inline-hint" class="text-xs t-muted">Press Enter to apply · Supports commas, shorthand (10k, 1t), 0b &amp; 0x</p>
           </div>
         </div>
 
-        <!-- Secondary Readout: Human-Readable Scale & Bound Notice -->
+        <!-- Secondary Readout: Human-Readable Scale / Base Conversion & Bound Notice -->
         <div class="min-h-[30px] mt-1 flex flex-wrap items-center justify-center gap-2">
           <span id="human-scale"
-                class="text-sm sm:text-base font-medium tracking-wide t-muted transition-opacity duration-200 opacity-0">
+                class="text-sm sm:text-base font-medium tracking-wide tabular-nums-strict t-muted transition-opacity duration-200 opacity-0">
           </span>
           <span id="bound-badge"
                 class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full t-surface tracking-wide">
@@ -613,7 +644,7 @@
     <!-- Quick Step Multiplier Pills (Toggleable in Settings) -->
     <div id="quick-step-bar"
          class="mt-8 md:mt-12 w-full max-w-2xl flex flex-col items-center gap-2.5 transition-all duration-300">
-      <div class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Quick increment step selector">
+      <div id="step-pills-group" class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Quick increment step selector">
         <button type="button" data-step="1" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+1</button>
         <button type="button" data-step="100" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+100</button>
         <button type="button" data-step="1000" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+1K</button>
@@ -643,7 +674,7 @@
     <div class="px-5 py-4 flex items-center justify-between border-b" style="border-color: var(--border);">
       <div>
         <h2 class="text-base font-semibold tracking-tight">Counters</h2>
-        <p class="text-xs t-muted mt-0.5">Each counter saves its own theme &amp; goal</p>
+        <p class="text-xs t-muted mt-0.5">Each counter saves its own base, theme &amp; goal</p>
       </div>
       <button id="btn-close-drawer"
               type="button"
@@ -700,13 +731,32 @@
       <!-- Modal Scrollable Content -->
       <div class="p-6 overflow-y-auto subtle-scroll space-y-6">
 
+        <!-- Number Base Selector -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-semibold uppercase tracking-wider t-muted">Number Base</span>
+            <span id="active-base-name" class="text-xs font-medium t-muted">Base 10 · Decimal</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2" role="group" aria-label="Counter number base">
+            <button type="button" data-setting-base="10" class="setting-base-btn py-2 px-3 rounded-2xl text-xs font-semibold transition-all t-surface-interactive">
+              Base 10
+            </button>
+            <button type="button" data-setting-base="2" class="setting-base-btn py-2 px-3 rounded-2xl text-xs font-semibold transition-all t-surface-interactive">
+              Base 2
+            </button>
+            <button type="button" data-setting-base="16" class="setting-base-btn py-2 px-3 rounded-2xl text-xs font-semibold transition-all t-surface-interactive">
+              Base 16
+            </button>
+          </div>
+        </div>
+
         <!-- Numeric Inputs Section -->
         <div class="space-y-4">
           <!-- Set Current Value -->
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="setting-value" class="text-xs font-semibold uppercase tracking-wider t-muted">Set Value</label>
-              <div class="flex items-center gap-1.5">
+              <div id="quick-set-group" class="flex items-center gap-1.5">
                 <button type="button" data-quick-set="0" class="text-[11px] px-2 py-0.5 rounded-lg t-surface-interactive">0</button>
                 <button type="button" data-quick-set="1000000000" class="text-[11px] px-2 py-0.5 rounded-lg t-surface-interactive">1B</button>
                 <button type="button" data-quick-set="1000000000000" class="text-[11px] px-2 py-0.5 rounded-lg t-surface-interactive">1T</button>
@@ -762,10 +812,10 @@
         <div class="space-y-3 pt-1 border-t" style="border-color: var(--border);">
           <div class="flex items-center justify-between gap-4 py-1">
             <div>
-              <div class="text-sm font-medium">Comma Formatting</div>
-              <div class="text-xs t-muted">1,000,000,000,000 vs 1000000000000</div>
+              <div class="text-sm font-medium">Digit Grouping</div>
+              <div id="toggle-commas-desc" class="text-xs t-muted">1,000,000,000,000 vs 1000000000000</div>
             </div>
-            <button id="toggle-commas" type="button" role="switch" aria-checked="true" aria-label="Toggle comma formatting" class="switch-track">
+            <button id="toggle-commas" type="button" role="switch" aria-checked="true" aria-label="Toggle digit grouping" class="switch-track">
               <span class="switch-thumb"></span>
             </button>
           </div>
@@ -793,7 +843,7 @@
           <div class="flex items-center justify-between gap-4 py-1">
             <div>
               <div class="text-sm font-medium">Show Quick Step Bar</div>
-              <div class="text-xs t-muted">Fast +1, +1K, +1M, +1B, +100B pills</div>
+              <div class="text-xs t-muted">Fast step multiplier pills for the active base</div>
             </div>
             <button id="toggle-quicksteps" type="button" role="switch" aria-checked="true" aria-label="Toggle quick step bar" class="switch-track">
               <span class="switch-thumb"></span>
@@ -877,13 +927,19 @@
             <span>Counters Drawer</span>
             <kbd class="px-2 py-0.5 rounded-lg text-xs font-mono t-surface">M</kbd>
           </div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl t-surface">
+            <span>Cycle Number Base</span>
+            <kbd class="px-2 py-0.5 rounded-lg text-xs font-mono t-surface">B</kbd>
+          </div>
         </div>
 
         <!-- Pro Tips -->
         <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--border);">
           <div class="text-xs font-semibold uppercase tracking-wider t-muted mb-1">Pro Tips</div>
           <ul class="text-xs t-muted space-y-1.5 list-disc pl-4 leading-relaxed">
-            <li>Click the main number directly to type any value, including shorthand like <code class="px-1 py-0.5 rounded t-surface">250k</code>, <code class="px-1 py-0.5 rounded t-surface">1.5m</code>, <code class="px-1 py-0.5 rounded t-surface">500b</code>, or <code class="px-1 py-0.5 rounded t-surface">1t</code>.</li>
+            <li>Switch between <strong style="color: var(--fg);">Base 10 (DEC)</strong>, <strong style="color: var(--fg);">Base 2 (BIN)</strong>, and <strong style="color: var(--fg);">Base 16 (HEX)</strong> anytime — each counter remembers its own base and shows live conversions.</li>
+            <li>Click the main number directly to type any value: decimal shorthand (<code class="px-1 py-0.5 rounded t-surface">250k</code>, <code class="px-1 py-0.5 rounded t-surface">1.5m</code>, <code class="px-1 py-0.5 rounded t-surface">1t</code>), binary (<code class="px-1 py-0.5 rounded t-surface">0b1010</code>), or hex (<code class="px-1 py-0.5 rounded t-surface">0xFF</code>).</li>
             <li>Press and hold <strong>−</strong> or <strong>+</strong> for smooth auto-repeat acceleration.</li>
             <li>Accidentally reset? Use the instant <strong>Undo</strong> toast at the bottom.</li>
           </ul>
@@ -922,7 +978,84 @@
       const MAX_VALUE = 1_000_000_000_000; // 1 Trillion (exact safe integer)
       const MIN_NEGATIVE = -1_000_000_000_000; // -1 Trillion
       const STORAGE_KEY = 'nathans_counter_v1';
-      const PRESET_STEPS = [1, 100, 1_000, 1_000_000, 1_000_000_000, 100_000_000_000];
+      const VALID_BASES = [10, 2, 16];
+
+      const BASE_CONFIG = {
+        10: {
+          short: 'DEC',
+          label: 'Base 10 · Decimal',
+          presets: [
+            { step: 1, label: '+1' },
+            { step: 100, label: '+100' },
+            { step: 1_000, label: '+1K' },
+            { step: 1_000_000, label: '+1M' },
+            { step: 1_000_000_000, label: '+1B' },
+            { step: 100_000_000_000, label: '+100B' },
+          ],
+          quickSets: [
+            { value: 0, label: '0' },
+            { value: 1_000_000_000, label: '1B' },
+            { value: 1_000_000_000_000, label: '1T' },
+          ],
+          groupingDesc: '1,000,000,000,000 vs 1000000000000',
+          inlinePlaceholder: 'e.g. 500b or 1,000,000',
+          inlineHint: 'Press Enter to apply · Supports commas, shorthand (10k, 1t), 0b & 0x',
+          valueTooltip: 'Click to type any number up to 1 trillion (e.g. 500b, 1t, 0xFF, 0b1010)',
+          settingValuePlaceholder: '0 up to 1,000,000,000,000 (or 500b, 1t)',
+          settingStepPlaceholder: '1 to 1T',
+          settingGoalPlaceholder: 'Optional (e.g. 1m)',
+        },
+        2: {
+          short: 'BIN',
+          label: 'Base 2 · Binary',
+          presets: [
+            { step: 1, label: '+1' },
+            { step: 2, label: '+2' },
+            { step: 16, label: '+2⁴' },
+            { step: 256, label: '+2⁸' },
+            { step: 65_536, label: '+2¹⁶' },
+            { step: 4_294_967_296, label: '+2³²' },
+          ],
+          quickSets: [
+            { value: 0, label: '0b0' },
+            { value: 255, label: '2⁸−1' },
+            { value: 65_535, label: '2¹⁶−1' },
+            { value: 1_000_000_000_000, label: '1T' },
+          ],
+          groupingDesc: '0b1111 0000 vs 0b11110000 (4-bit groups)',
+          inlinePlaceholder: 'e.g. 0b1010 1100 or 11110000',
+          inlineHint: 'Press Enter to apply · Binary (0–1), or prefix 0x / 0d',
+          valueTooltip: 'Click to edit in binary (e.g. 1010, 0b1111 0000, or 0xFF / 0d42)',
+          settingValuePlaceholder: 'Binary (e.g. 0b1010 1100) or 0x / 0d',
+          settingStepPlaceholder: 'e.g. 0b10000 or 0d16',
+          settingGoalPlaceholder: 'Optional (e.g. 0b1111 1111)',
+        },
+        16: {
+          short: 'HEX',
+          label: 'Base 16 · Hexadecimal',
+          presets: [
+            { step: 1, label: '+0x1' },
+            { step: 16, label: '+0x10' },
+            { step: 256, label: '+0x100' },
+            { step: 4_096, label: '+0x1000' },
+            { step: 65_536, label: '+0x10000' },
+            { step: 268_435_456, label: '+0x10000000' },
+          ],
+          quickSets: [
+            { value: 0, label: '0x0' },
+            { value: 255, label: '0xFF' },
+            { value: 65_535, label: '0xFFFF' },
+            { value: 1_000_000_000_000, label: '1T' },
+          ],
+          groupingDesc: '0xE8 D4A5 1000 vs 0xE8D4A51000 (4-digit groups)',
+          inlinePlaceholder: 'e.g. 0xFF or DEAD BEEF',
+          inlineHint: 'Press Enter to apply · Hex (0–9, A–F), or prefix 0b / 0d',
+          valueTooltip: 'Click to edit in hexadecimal (e.g. FF, 0xDEAD, or 0b1010 / 0d42)',
+          settingValuePlaceholder: 'Hex (e.g. 0xFF, DEAD) or 0b / 0d',
+          settingStepPlaceholder: 'e.g. 0x10 or 0d16',
+          settingGoalPlaceholder: 'Optional (e.g. 0xFFFF)',
+        },
+      };
 
       const THEMES = [
         { id: 'midnight', name: 'Midnight Dark', swatch: '#181b24', ring: '#ffffff' },
@@ -950,10 +1083,12 @@
         btnReset: document.getElementById('btn-reset'),
         btnOpenSettings: document.getElementById('btn-open-settings'),
         // Main stage
+        basePills: Array.from(document.querySelectorAll('.base-pill[data-base]')),
         measureBox: document.getElementById('counter-measure-box'),
         counterValue: document.getElementById('counter-value'),
         inlineEditWrap: document.getElementById('counter-inline-edit-wrap'),
         inlineInput: document.getElementById('counter-inline-input'),
+        inlineHint: document.getElementById('counter-inline-hint'),
         humanScale: document.getElementById('human-scale'),
         boundBadge: document.getElementById('bound-badge'),
         goalContainer: document.getElementById('goal-container'),
@@ -969,7 +1104,7 @@
           document.getElementById('btn-inc-mobile'),
         ],
         quickStepBar: document.getElementById('quick-step-bar'),
-        stepPills: Array.from(document.querySelectorAll('.step-pill[data-step]')),
+        stepPillsGroup: document.getElementById('step-pills-group'),
         customStepPill: document.getElementById('step-pill-custom'),
         activeStepHint: document.getElementById('active-step-hint'),
         // Drawer
@@ -983,6 +1118,9 @@
         settingsCard: document.getElementById('settings-card'),
         btnCloseSettings: document.getElementById('btn-close-settings'),
         btnApplySettings: document.getElementById('btn-apply-settings'),
+        activeBaseName: document.getElementById('active-base-name'),
+        settingBaseButtons: Array.from(document.querySelectorAll('.setting-base-btn[data-setting-base]')),
+        quickSetGroup: document.getElementById('quick-set-group'),
         settingValue: document.getElementById('setting-value'),
         settingValueError: document.getElementById('setting-value-error'),
         settingStep: document.getElementById('setting-step'),
@@ -993,6 +1131,7 @@
         themeSwatchGrid: document.getElementById('theme-swatch-grid'),
         activeThemeName: document.getElementById('active-theme-name'),
         toggleCommas: document.getElementById('toggle-commas'),
+        toggleCommasDesc: document.getElementById('toggle-commas-desc'),
         toggleNegatives: document.getElementById('toggle-negatives'),
         toggleSound: document.getElementById('toggle-sound'),
         toggleQuickSteps: document.getElementById('toggle-quicksteps'),
@@ -1021,6 +1160,7 @@
           step: 1,
           goal: null, // null or positive/non-zero integer up to 1T
           theme: 'midnight',
+          base: 10, // 10 | 2 | 16
           ...overrides,
         };
       }
@@ -1068,6 +1208,7 @@
                 ? clampInt(Math.trunc(c.goal), 1, MAX_VALUE)
                 : null;
             const safeTheme = THEMES.some((t) => t.id === c.theme) ? c.theme : 'midnight';
+            const safeBase = VALID_BASES.includes(c.base) ? c.base : 10;
             const safeTitle = typeof c.title === 'string' && c.title.trim() ? c.title.trim().slice(0, 48) : `Counter ${idx + 1}`;
             return {
               id: typeof c.id === 'string' && c.id ? c.id : generateId(),
@@ -1076,6 +1217,7 @@
               step: safeStep,
               goal: safeGoal,
               theme: safeTheme,
+              base: safeBase,
             };
           });
 
@@ -1132,24 +1274,65 @@
       }
 
       /**
-       * Formats an integer with or without thousand separators.
-       * Uses crisp Unicode minus sign (−) visually if desired, or standard '-' for crisp monospace alignment.
+       * Groups a digit string from the right in fixed-size chunks (e.g. 4-bit nibbles or 4-hex-digit words).
        */
-      function formatNumber(num, useCommas = state.preferences.commas) {
-        const clean = Math.trunc(num) === 0 ? 0 : Math.trunc(num);
-        if (!useCommas) return String(clean);
-        return clean.toLocaleString('en-US');
+      function groupDigitsFromRight(str, groupSize, sep = ' ') {
+        if (str.length <= groupSize) return str;
+        const parts = [];
+        for (let i = str.length; i > 0; i -= groupSize) {
+          parts.unshift(str.slice(Math.max(0, i - groupSize), i));
+        }
+        return parts.join(sep);
+      }
+
+      function toSuperscript(n) {
+        const map = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+        return String(n).replace(/[0-9]/g, (d) => map[d]);
       }
 
       /**
-       * Formats a compact label for step pills (e.g. 50000 -> "50K", 2500000 -> "2.5M").
+       * Formats an integer in Base 10, Base 2 (0b...), or Base 16 (0x...),
+       * optionally applying digit grouping (commas for base 10, 4-char spaces for base 2/16).
        */
-      function formatCompactStep(num) {
-        if (num >= 1_000_000_000_000) return trimZeros((num / 1e12).toFixed(2)) + 'T';
-        if (num >= 1_000_000_000) return trimZeros((num / 1e9).toFixed(2)) + 'B';
-        if (num >= 1_000_000) return trimZeros((num / 1e6).toFixed(2)) + 'M';
-        if (num >= 1_000) return trimZeros((num / 1e3).toFixed(2)) + 'K';
-        return String(num);
+      function formatNumber(num, base = 10, useGrouping = state.preferences.commas) {
+        const clean = Math.trunc(num) === 0 ? 0 : Math.trunc(num);
+        if (base === 10) {
+          if (!useGrouping) return String(clean);
+          return clean.toLocaleString('en-US');
+        }
+        const isNeg = clean < 0;
+        const abs = Math.abs(clean);
+        const raw = base === 16 ? abs.toString(16).toUpperCase() : abs.toString(2);
+        const grouped = useGrouping ? groupDigitsFromRight(raw, 4, ' ') : raw;
+        const prefix = base === 16 ? '0x' : '0b';
+        return `${isNeg ? '-' : ''}${prefix}${grouped}`;
+      }
+
+      /**
+       * Formats a compact label for step pills in the active base.
+       */
+      function formatCompactStep(num, base = 10) {
+        const clean = Math.trunc(num);
+        if (base === 16) {
+          return '0x' + clean.toString(16).toUpperCase();
+        }
+        if (base === 2) {
+          if (clean >= 16) {
+            const b = BigInt(clean);
+            if ((b & (b - 1n)) === 0n) {
+              const exp = clean.toString(2).length - 1;
+              return `2${toSuperscript(exp)}`;
+            }
+          }
+          const bin = clean.toString(2);
+          if (bin.length <= 10) return '0b' + bin;
+          return formatCompactStep(clean, 10) + '₁₀';
+        }
+        if (clean >= 1_000_000_000_000) return trimZeros((clean / 1e12).toFixed(2)) + 'T';
+        if (clean >= 1_000_000_000) return trimZeros((clean / 1e9).toFixed(2)) + 'B';
+        if (clean >= 1_000_000) return trimZeros((clean / 1e6).toFixed(2)) + 'M';
+        if (clean >= 1_000) return trimZeros((clean / 1e3).toFixed(2)) + 'K';
+        return String(clean);
       }
 
       function trimZeros(str) {
@@ -1183,28 +1366,112 @@
       }
 
       /**
-       * Parses user-entered strings supporting commas and shorthand suffixes:
-       * e.g., "1,000,000", "500b", "1t", "2.5m", "-40k", "1 trillion"
+       * Formats the secondary readout underneath the counter:
+       * - Base 10: human-readable scale when |num| >= 1,000
+       * - Base 2: live DEC + HEX conversion and bit length
+       * - Base 16: live DEC + BIN conversion (or scale & bit length for large values)
        */
-      function parseSmartNumber(inputStr, { allowNegative = true, min = MIN_NEGATIVE, max = MAX_VALUE } = {}) {
+      function formatSecondaryReadout(num, base = 10) {
+        if (base === 10) return formatHumanScale(num);
+
+        const clean = Math.trunc(num) === 0 ? 0 : Math.trunc(num);
+        const abs = Math.abs(clean);
+        const decStr = formatNumber(clean, 10, true);
+        const bitCount = abs === 0 ? 1 : abs.toString(2).length;
+        const bitLabel = `${bitCount} ${bitCount === 1 ? 'bit' : 'bits'}`;
+
+        if (base === 2) {
+          const hexStr = formatNumber(clean, 16, state.preferences.commas);
+          return `DEC ${decStr} · HEX ${hexStr} · ${bitLabel}`;
+        }
+
+        // Base 16
+        if (abs <= 0xFFFF) {
+          const binStr = formatNumber(clean, 2, state.preferences.commas);
+          return `DEC ${decStr} · BIN ${binStr}`;
+        }
+        const scale = formatHumanScale(clean);
+        return scale ? `DEC ${decStr} (${scale}) · ${bitLabel}` : `DEC ${decStr} · ${bitLabel}`;
+      }
+
+      /**
+       * Parses user-entered strings in Base 10, Base 2, or Base 16.
+       * Explicit prefixes (0b, 0x, 0d) work in any mode; unprefixed input uses `base`.
+       * Decimal mode also supports shorthand suffixes (10k, 2.5m, 500b, 1t).
+       */
+      function parseSmartNumber(inputStr, { allowNegative = true, min = MIN_NEGATIVE, max = MAX_VALUE, base = 10 } = {}) {
         if (typeof inputStr !== 'string') return { valid: false, error: 'Enter a valid number.' };
         const normalized = inputStr
           .trim()
-          .replace(/,/g, '')
           .replace(/−/g, '-')
-          .replace(/\s+/g, '')
+          .replace(/[\s,_]+/g, '')
           .toLowerCase();
 
         if (!normalized) return { valid: false, empty: true, error: 'Value cannot be empty.' };
 
-        const match = normalized.match(/^([+-]?)(\d+(?:\.\d+)?|\.\d+)(k|thousand|m|million|b|billion|t|trillion)?$/);
-        if (!match) {
-          return { valid: false, error: 'Use digits or shorthand like 10k, 2.5m, 500b, 1t.' };
+        let signStr = '';
+        let body = normalized;
+        if (body.startsWith('+') || body.startsWith('-')) {
+          signStr = body[0];
+          body = body.slice(1);
         }
 
-        const signStr = match[1];
-        const numPart = parseFloat(match[2]);
-        const suffix = match[3] || '';
+        let effectiveBase = base;
+        if (body.startsWith('0b')) {
+          effectiveBase = 2;
+          body = body.slice(2);
+        } else if (body.startsWith('0x')) {
+          effectiveBase = 16;
+          body = body.slice(2);
+        } else if (body.startsWith('0d')) {
+          effectiveBase = 10;
+          body = body.slice(2);
+        }
+
+        if (effectiveBase === 2 || effectiveBase === 16) {
+          const pattern = effectiveBase === 2 ? /^[01]+$/ : /^[0-9a-f]+$/;
+          if (!pattern.test(body)) {
+            return {
+              valid: false,
+              error:
+                effectiveBase === 2
+                  ? 'Use binary digits (0–1), or prefix 0x / 0d.'
+                  : 'Use hex digits (0–9, A–F), or prefix 0b / 0d.',
+            };
+          }
+
+          const prefix = effectiveBase === 2 ? '0b' : '0x';
+          let rawBig = BigInt(prefix + body);
+          if (signStr === '-') rawBig = -rawBig;
+
+          if (!allowNegative && rawBig < 0n) {
+            return { valid: false, error: 'Negative values are currently disabled.' };
+          }
+
+          const minBig = BigInt(min);
+          const maxBig = BigInt(max);
+          let clamped = false;
+          let finalBig = rawBig;
+          if (finalBig > maxBig) {
+            finalBig = maxBig;
+            clamped = true;
+          } else if (finalBig < minBig) {
+            finalBig = minBig;
+            clamped = true;
+          }
+
+          const finalVal = Number(finalBig);
+          return { valid: true, value: finalVal === 0 ? 0 : finalVal, clamped };
+        }
+
+        // Base 10 (supports decimal shorthand suffixes)
+        const match = body.match(/^(\d+(?:\.\d+)?|\.\d+)(k|thousand|m|million|b|billion|t|trillion)?$/);
+        if (!match) {
+          return { valid: false, error: 'Use digits, shorthand (10k, 1t), or prefix 0b / 0x.' };
+        }
+
+        const numPart = parseFloat(match[1]);
+        const suffix = match[2] || '';
 
         if (!Number.isFinite(numPart)) {
           return { valid: false, error: 'Number is not valid.' };
@@ -1334,36 +1601,54 @@
       const measureCtx = measureCanvas.getContext('2d');
 
       /**
-       * Computes an exact single-line font size so any number from 0 up to
-       * -1,000,000,000,000 fits smoothly inside the container without wrapping or overflowing.
+       * Computes an exact font size so any number from 0 up to -1,000,000,000,000
+       * (in Base 10, Base 2, or Base 16) fits cleanly without overflowing.
+       * For long Base 2 strings on narrow screens, wraps gracefully at nibble boundaries.
        */
       function fitCounterFontSize(textOverride = null) {
         const containerWidth = el.measureBox.clientWidth;
         if (!containerWidth) return;
 
+        const ctr = getActiveCounter();
+        const isMono = ctr.base !== 10;
         const displayText = textOverride !== null ? textOverride : el.counterValue.textContent || '0';
         const refSize = 100;
 
         // Match exact font weight and family used on #counter-value
-        measureCtx.font = `700 ${refSize}px Inter, system-ui, -apple-system, sans-serif`;
-        // Slight buffer for tabular-nums and negative letter-spacing variance across browsers
-        const measuredWidth = Math.max(measureCtx.measureText(displayText).width * 1.03, 40);
+        measureCtx.font = isMono
+          ? `700 ${refSize}px 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace`
+          : `700 ${refSize}px Inter, system-ui, -apple-system, sans-serif`;
+        // Slight buffer for tabular-nums and letter-spacing variance across browsers
+        const measuredWidth = Math.max(measureCtx.measureText(displayText).width * 1.04, 40);
 
         const vw = window.innerWidth;
         const vh = window.innerHeight;
         // Generous ceiling on desktop, balanced on mobile & short landscape viewports
         const maxFontPx = Math.min(188, vw * 0.34, vh * 0.27);
-        const minFontPx = 22;
+        const minSingleLinePx = ctr.base === 2 ? 20 : 18;
 
         // Leave clean breathing room inside container (92% width)
         const targetWidth = containerWidth * 0.92;
         const computedPx = (targetWidth / measuredWidth) * refSize;
-        const clampedPx = Math.max(minFontPx, Math.min(maxFontPx, computedPx));
 
-        el.counterValue.style.fontSize = `${clampedPx.toFixed(1)}px`;
+        if (!isInlineEditing && ctr.base === 2 && computedPx < minSingleLinePx && displayText.length > 20) {
+          // Wrap cleanly into 2-3 readable lines on narrow viewports
+          el.counterValue.classList.remove('whitespace-nowrap');
+          el.counterValue.classList.add('whitespace-normal');
+          el.counterValue.classList.toggle('break-all', !state.preferences.commas);
+          const wrapPx = Math.max(16, Math.min(34, computedPx * 2.1));
+          el.counterValue.style.fontSize = `${wrapPx.toFixed(1)}px`;
+          el.counterValue.style.lineHeight = '1.22';
+        } else {
+          el.counterValue.classList.add('whitespace-nowrap');
+          el.counterValue.classList.remove('whitespace-normal', 'break-all');
+          el.counterValue.style.lineHeight = '';
+          const clampedPx = Math.max(minSingleLinePx, Math.min(maxFontPx, computedPx));
+          el.counterValue.style.fontSize = `${clampedPx.toFixed(1)}px`;
+        }
 
         if (isInlineEditing) {
-          const editPx = Math.max(24, Math.min(clampedPx, 86));
+          const editPx = Math.max(18, Math.min(maxFontPx, computedPx, 86));
           el.inlineInput.style.fontSize = `${editPx.toFixed(1)}px`;
         }
       }
@@ -1416,11 +1701,14 @@
 
         // Already sitting at the bound and pushing further
         if (direction > 0 && prev >= MAX_VALUE) {
-          showBoundFeedback('Max reached · 1 Trillion');
+          showBoundFeedback(ctr.base === 16 ? `Max reached · ${formatNumber(MAX_VALUE, 16)}` : 'Max reached · 1 Trillion');
           return false;
         }
         if (direction < 0 && prev <= minAllowed) {
-          showBoundFeedback(minAllowed === 0 ? 'Minimum · 0' : 'Min reached · −1 Trillion');
+          const minLabel = minAllowed === 0
+            ? `Minimum · ${formatNumber(0, ctr.base)}`
+            : (ctr.base === 16 ? `Min reached · ${formatNumber(MIN_NEGATIVE, 16)}` : 'Min reached · −1 Trillion');
+          showBoundFeedback(minLabel);
           return false;
         }
 
@@ -1431,9 +1719,12 @@
 
         // Check if we just hit a hard bound
         if (next === MAX_VALUE && rawNext >= MAX_VALUE) {
-          showBoundFeedback('Reached 1 Trillion');
+          showBoundFeedback(ctr.base === 16 ? `Reached ${formatNumber(MAX_VALUE, 16)}` : 'Reached 1 Trillion');
         } else if (next === minAllowed && rawNext <= minAllowed && direction < 0) {
-          showBoundFeedback(minAllowed === 0 ? 'Reached 0' : 'Reached −1 Trillion');
+          const reachedMin = minAllowed === 0
+            ? `Reached ${formatNumber(0, ctr.base)}`
+            : (ctr.base === 16 ? `Reached ${formatNumber(MIN_NEGATIVE, 16)}` : 'Reached −1 Trillion');
+          showBoundFeedback(reachedMin);
         }
 
         // Check goal crossing celebration
@@ -1460,7 +1751,11 @@
         renderMainCounter({ pop: true });
 
         if (showClampNotice) {
-          showBoundFeedback(clamped === MAX_VALUE ? 'Clamped to 1 Trillion max' : `Clamped to ${formatNumber(minAllowed)} min`);
+          const maxLabel = ctr.base === 16 ? formatNumber(MAX_VALUE, 16) : '1 Trillion';
+          const minLabel = minAllowed === 0
+            ? formatNumber(0, ctr.base)
+            : (ctr.base === 16 ? formatNumber(MIN_NEGATIVE, 16) : '−1 Trillion');
+          showBoundFeedback(clamped === MAX_VALUE ? `Clamped to ${maxLabel} max` : `Clamped to ${minLabel} min`);
         } else if (ctr.goal && prev < ctr.goal && clamped >= ctr.goal) {
           triggerGoalCelebration();
         } else {
@@ -1469,15 +1764,39 @@
       }
 
       /**
+       * Switches the active counter's display & input base (10 | 2 | 16).
+       */
+      function setActiveBase(nextBase) {
+        if (!VALID_BASES.includes(nextBase)) return;
+        const ctr = getActiveCounter();
+        if (ctr.base === nextBase) return;
+        if (isInlineEditing) closeInlineCounterEdit(true);
+
+        ctr.base = nextBase;
+        saveState();
+        renderAll();
+        playSound('soft');
+      }
+
+      function cycleActiveBase() {
+        const ctr = getActiveCounter();
+        const idx = VALID_BASES.indexOf(ctr.base);
+        const nextBase = VALID_BASES[(idx + 1) % VALID_BASES.length];
+        setActiveBase(nextBase);
+        showToast(`Switched to ${BASE_CONFIG[nextBase].label}`, null, 2000);
+      }
+
+      /**
        * Resets the active counter to 0 with an instant reversible Undo toast.
        */
       function resetActiveCounter() {
         const ctr = getActiveCounter();
         if (ctr.count === 0) {
-          showBoundFeedback('Already at 0');
+          showBoundFeedback(`Already at ${formatNumber(0, ctr.base)}`);
           return;
         }
         const previousCount = ctr.count;
+        const previousFormatted = formatNumber(previousCount, ctr.base);
         const counterId = ctr.id;
 
         ctr.count = 0;
@@ -1485,7 +1804,7 @@
         renderMainCounter({ pop: true });
         playSound('soft');
 
-        showToast(`Reset from ${formatNumber(previousCount)}`, () => {
+        showToast(`Reset from ${previousFormatted}`, () => {
           const target = state.counters.find((c) => c.id === counterId);
           if (target) {
             target.count = clampInt(previousCount, getMinAllowed(), MAX_VALUE);
@@ -1613,18 +1932,44 @@
         el.activeThemeName.textContent = valid.name;
       }
 
+      function renderBaseSwitcher() {
+        const ctr = getActiveCounter();
+        el.basePills.forEach((pill) => {
+          const pillBase = Number(pill.dataset.base);
+          const isActive = pillBase === ctr.base;
+          pill.setAttribute('aria-pressed', String(isActive));
+          if (isActive) {
+            pill.classList.add('t-accent-pill');
+            pill.classList.remove('t-muted', 'hover:text-current');
+          } else {
+            pill.classList.remove('t-accent-pill');
+            pill.classList.add('t-muted', 'hover:text-current');
+          }
+        });
+      }
+
       function renderMainCounter({ pop = false } = {}) {
         const ctr = getActiveCounter();
+        const baseCfg = BASE_CONFIG[ctr.base] || BASE_CONFIG[10];
         const minAllowed = getMinAllowed();
 
         // Update theme & title
         applyTheme(ctr.theme);
         el.titleText.textContent = ctr.title;
-        document.title = `${formatNumber(ctr.count)} · ${ctr.title}`;
+        const formatted = formatNumber(ctr.count, ctr.base);
+        document.title = `${formatted} · ${ctr.title}`;
         el.counterCountBadge.textContent = String(state.counters.length);
 
+        // Update base switcher & radix font styling
+        renderBaseSwitcher();
+        const isMono = ctr.base !== 10;
+        el.counterValue.classList.toggle('font-radix-mono', isMono);
+        el.inlineInput.classList.toggle('font-radix-mono', isMono);
+        el.counterValue.title = baseCfg.valueTooltip;
+        el.inlineInput.placeholder = baseCfg.inlinePlaceholder;
+        el.inlineHint.textContent = baseCfg.inlineHint;
+
         // Update main number
-        const formatted = formatNumber(ctr.count);
         el.counterValue.textContent = formatted;
         fitCounterFontSize(formatted);
 
@@ -1634,14 +1979,16 @@
           el.counterValue.classList.add('animate-count-pop');
         }
 
-        // Human-readable scale readout
-        const scaleText = formatHumanScale(ctr.count);
-        if (scaleText) {
-          el.humanScale.textContent = scaleText;
+        // Secondary readout: human-readable scale (DEC) or live base conversion (BIN / HEX)
+        const readoutText = formatSecondaryReadout(ctr.count, ctr.base);
+        if (readoutText) {
+          el.humanScale.textContent = readoutText;
+          el.humanScale.classList.toggle('font-radix-mono', isMono);
           el.humanScale.classList.remove('opacity-0');
           el.humanScale.classList.add('opacity-100');
         } else {
           el.humanScale.textContent = '';
+          el.humanScale.classList.remove('font-radix-mono');
           el.humanScale.classList.add('opacity-0');
           el.humanScale.classList.remove('opacity-100');
         }
@@ -1652,18 +1999,19 @@
           const pctClamped = Math.max(0, Math.min(100, pctRaw));
           const pctDisplay = pctRaw >= 100 ? '100%' : pctRaw <= 0 ? '0%' : `${pctRaw.toFixed(pctRaw < 10 ? 1 : 0)}%`;
           const goalReached = ctr.count >= ctr.goal;
+          const goalFormatted = formatNumber(ctr.goal, ctr.base);
 
           el.goalContainer.classList.remove('hidden');
           el.goalLabel.textContent = goalReached
-            ? `Goal reached · ${formatNumber(ctr.goal)}`
-            : `Goal: ${formatNumber(ctr.goal)}`;
+            ? `Goal reached · ${goalFormatted}`
+            : `Goal: ${goalFormatted}`;
           el.goalPercent.textContent = pctDisplay;
           el.goalBar.style.width = `${pctClamped}%`;
         } else {
           el.goalContainer.classList.add('hidden');
         }
 
-        // Disable states when at hard limits (still clickable? Let's keep subtly dimmed when at bound while allowing feedback on keyboard/click!)
+        // Subtle dim when at hard limits while keeping feedback active on click/key
         const atMin = ctr.count <= minAllowed;
         const atMax = ctr.count >= MAX_VALUE;
         el.decButtons.forEach((b) => {
@@ -1686,32 +2034,42 @@
           return;
         }
 
-        const isPreset = PRESET_STEPS.includes(ctr.step);
+        const baseCfg = BASE_CONFIG[ctr.base] || BASE_CONFIG[10];
+        const presets = baseCfg.presets;
+        const isPreset = presets.some((p) => p.step === ctr.step);
+        const isMono = ctr.base !== 10;
 
-        el.stepPills.forEach((pill) => {
-          const stepVal = Number(pill.dataset.step);
-          if (stepVal === ctr.step) {
-            pill.classList.remove('t-surface-interactive');
-            pill.classList.add('t-accent-pill');
-            pill.setAttribute('aria-pressed', 'true');
-          } else {
-            pill.classList.remove('t-accent-pill');
-            pill.classList.add('t-surface-interactive');
-            pill.setAttribute('aria-pressed', 'false');
-          }
+        // Rebuild preset pills cleanly for the active base
+        el.stepPillsGroup.innerHTML = '';
+        presets.forEach((preset) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.step = String(preset.step);
+          const isSelected = preset.step === ctr.step;
+          btn.className =
+            'step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict ' +
+            (isMono ? 'font-radix-mono ' : '') +
+            (isSelected ? 't-accent-pill' : 't-surface-interactive');
+          btn.textContent = preset.label;
+          btn.title = ctr.base === 10
+            ? `Set step to ${formatNumber(preset.step, 10)}`
+            : `Set step to ${formatNumber(preset.step, ctr.base)} (${formatNumber(preset.step, 10)})`;
+          btn.setAttribute('aria-pressed', String(isSelected));
+          el.stepPillsGroup.appendChild(btn);
         });
 
-        // Show custom pill if user configured a custom step outside presets
+        // Show custom pill if user configured a custom step outside active base's presets
         if (!isPreset) {
-          el.customStepPill.textContent = `+${formatCompactStep(ctr.step)}`;
-          el.customStepPill.classList.remove('hidden', 't-surface-interactive');
-          el.customStepPill.classList.add('t-accent-pill');
+          el.customStepPill.textContent = `+${formatCompactStep(ctr.step, ctr.base)}`;
+          el.customStepPill.title = `Custom step: ${formatNumber(ctr.step, ctr.base)}`;
+          el.customStepPill.className =
+            'step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-accent-pill' +
+            (isMono ? ' font-radix-mono' : '');
           el.customStepPill.setAttribute('aria-pressed', 'true');
-        } else {
-          el.customStepPill.classList.add('hidden');
+          el.stepPillsGroup.appendChild(el.customStepPill);
         }
 
-        el.activeStepHint.textContent = `Step: ${formatNumber(ctr.step)} · Tap number to edit · Hold − / + to accelerate`;
+        el.activeStepHint.textContent = `Step: ${formatNumber(ctr.step, ctr.base)} · Tap number to edit · Hold − / + to accelerate`;
       }
 
       function renderThemeSwatches() {
@@ -1782,6 +2140,13 @@
 
           leftInfo.append(dot, titleEl);
 
+          if (ctr.base !== 10) {
+            const baseBadge = document.createElement('span');
+            baseBadge.className = 'px-1.5 py-0.5 rounded-md text-[10px] font-bold tracking-wider uppercase t-surface shrink-0 font-radix-mono';
+            baseBadge.textContent = BASE_CONFIG[ctr.base].short;
+            leftInfo.append(baseBadge);
+          }
+
           // Action buttons (Rename, Duplicate, Delete)
           const actions = document.createElement('div');
           actions.className = 'flex items-center gap-1 shrink-0';
@@ -1813,6 +2178,7 @@
               step: ctr.step,
               goal: ctr.goal,
               theme: ctr.theme,
+              base: ctr.base,
             });
             state.counters.push(copy);
             state.activeId = copy.id;
@@ -1863,12 +2229,16 @@
           bottomRow.className = 'mt-2.5 flex items-baseline justify-between gap-2';
 
           const countEl = document.createElement('div');
-          countEl.className = 'text-lg font-bold tabular-nums-strict truncate';
-          countEl.textContent = formatNumber(ctr.count);
+          countEl.className =
+            'text-lg font-bold tabular-nums-strict truncate' +
+            (ctr.base !== 10 ? ' font-radix-mono text-base' : '');
+          countEl.textContent = formatNumber(ctr.count, ctr.base);
 
           const metaEl = document.createElement('div');
-          metaEl.className = 'text-[11px] t-muted shrink-0 tabular-nums-strict';
-          metaEl.textContent = `Step +${formatCompactStep(ctr.step)}`;
+          metaEl.className =
+            'text-[11px] t-muted shrink-0 tabular-nums-strict' +
+            (ctr.base !== 10 ? ' font-radix-mono' : '');
+          metaEl.textContent = `Step +${formatCompactStep(ctr.step, ctr.base)}`;
 
           bottomRow.append(countEl, metaEl);
           card.append(topRow, bottomRow);
@@ -1937,14 +2307,53 @@
 
       function syncSettingsUI() {
         const ctr = getActiveCounter();
-        el.settingValue.value = formatNumber(ctr.count);
-        el.settingStep.value = formatNumber(ctr.step);
-        el.settingGoal.value = ctr.goal ? formatNumber(ctr.goal) : '';
+        const baseCfg = BASE_CONFIG[ctr.base] || BASE_CONFIG[10];
+        const isMono = ctr.base !== 10;
+
+        el.activeBaseName.textContent = baseCfg.label;
+        el.settingBaseButtons.forEach((btn) => {
+          const btnBase = Number(btn.dataset.settingBase);
+          const isSelected = btnBase === ctr.base;
+          btn.setAttribute('aria-pressed', String(isSelected));
+          if (isSelected) {
+            btn.classList.remove('t-surface-interactive');
+            btn.classList.add('t-accent-pill');
+          } else {
+            btn.classList.remove('t-accent-pill');
+            btn.classList.add('t-surface-interactive');
+          }
+        });
+
+        // Update quick-set buttons for active base
+        el.quickSetGroup.innerHTML = '';
+        baseCfg.quickSets.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.dataset.quickSet = String(item.value);
+          btn.className =
+            'text-[11px] px-2 py-0.5 rounded-lg t-surface-interactive tabular-nums-strict' +
+            (isMono ? ' font-radix-mono' : '');
+          btn.textContent = item.label;
+          btn.title = `Set value to ${formatNumber(item.value, ctr.base)} (${formatNumber(item.value, 10)})`;
+          el.quickSetGroup.appendChild(btn);
+        });
+
+        el.settingValue.value = formatNumber(ctr.count, ctr.base);
+        el.settingStep.value = formatNumber(ctr.step, ctr.base);
+        el.settingGoal.value = ctr.goal ? formatNumber(ctr.goal, ctr.base) : '';
+
+        el.settingValue.placeholder = baseCfg.settingValuePlaceholder;
+        el.settingStep.placeholder = baseCfg.settingStepPlaceholder;
+        el.settingGoal.placeholder = baseCfg.settingGoalPlaceholder;
+        el.settingValue.classList.toggle('font-radix-mono', isMono);
+        el.settingStep.classList.toggle('font-radix-mono', isMono);
+        el.settingGoal.classList.toggle('font-radix-mono', isMono);
 
         el.settingValueError.classList.add('hidden');
         el.settingStepError.classList.add('hidden');
         el.settingGoalError.classList.add('hidden');
 
+        el.toggleCommasDesc.textContent = baseCfg.groupingDesc;
         el.toggleCommas.setAttribute('aria-checked', String(state.preferences.commas));
         el.toggleNegatives.setAttribute('aria-checked', String(state.preferences.allowNegative));
         el.toggleSound.setAttribute('aria-checked', String(state.preferences.sound));
@@ -1971,7 +2380,7 @@
         el.inlineEditWrap.classList.remove('hidden');
         el.inlineEditWrap.classList.add('flex');
 
-        el.inlineInput.value = formatNumber(ctr.count);
+        el.inlineInput.value = formatNumber(ctr.count, ctr.base);
         fitCounterFontSize(el.inlineInput.value || '0');
 
         requestAnimationFrame(() => {
@@ -1985,10 +2394,12 @@
         isInlineEditing = false;
 
         if (apply) {
+          const ctr = getActiveCounter();
           const parsed = parseSmartNumber(el.inlineInput.value, {
             allowNegative: state.preferences.allowNegative,
             min: getMinAllowed(),
             max: MAX_VALUE,
+            base: ctr.base,
           });
           if (parsed.valid) {
             setCounterValue(parsed.value, { showClampNotice: parsed.clamped });
@@ -2060,19 +2471,27 @@
       });
 
       /* -----------------------------------------------------------------------
-         QUICK STEP PILLS
+         BASE SWITCHER & QUICK STEP PILLS
          ----------------------------------------------------------------------- */
-      el.stepPills.forEach((pill) => {
+      el.basePills.forEach((pill) => {
         pill.addEventListener('click', () => {
-          const nextStep = Number(pill.dataset.step);
-          if (Number.isFinite(nextStep) && nextStep >= 1 && nextStep <= MAX_VALUE) {
-            getActiveCounter().step = nextStep;
-            saveState();
-            renderQuickSteps();
-            playSound('soft');
-            pill.blur();
-          }
+          const nextBase = Number(pill.dataset.base);
+          setActiveBase(nextBase);
+          pill.blur();
         });
+      });
+
+      el.stepPillsGroup.addEventListener('click', (e) => {
+        const pill = e.target.closest('.step-pill[data-step]');
+        if (!pill) return;
+        const nextStep = Number(pill.dataset.step);
+        if (Number.isFinite(nextStep) && nextStep >= 1 && nextStep <= MAX_VALUE) {
+          getActiveCounter().step = nextStep;
+          saveState();
+          renderQuickSteps();
+          playSound('soft');
+          pill.blur();
+        }
       });
 
       /* -----------------------------------------------------------------------
@@ -2202,11 +2621,12 @@
           allowNegative: state.preferences.allowNegative,
           min: getMinAllowed(),
           max: MAX_VALUE,
+          base: ctr.base,
         });
         if (valRes.valid) {
           el.settingValueError.classList.add('hidden');
           ctr.count = valRes.value;
-          el.settingValue.value = formatNumber(valRes.value);
+          el.settingValue.value = formatNumber(valRes.value, ctr.base);
         } else {
           el.settingValueError.textContent = valRes.error;
           el.settingValueError.classList.remove('hidden');
@@ -2218,11 +2638,12 @@
           allowNegative: false,
           min: 1,
           max: MAX_VALUE,
+          base: ctr.base,
         });
         if (stepRes.valid && stepRes.value >= 1) {
           el.settingStepError.classList.add('hidden');
           ctr.step = stepRes.value;
-          el.settingStep.value = formatNumber(stepRes.value);
+          el.settingStep.value = formatNumber(stepRes.value, ctr.base);
         } else {
           el.settingStepError.textContent = stepRes.error || 'Step must be between 1 and 1 trillion.';
           el.settingStepError.classList.remove('hidden');
@@ -2231,20 +2652,25 @@
 
         // 3. Optional Goal Value
         const rawGoal = el.settingGoal.value.trim();
-        if (!rawGoal || rawGoal === '0') {
+        if (!rawGoal) {
           el.settingGoalError.classList.add('hidden');
           ctr.goal = null;
           el.settingGoal.value = '';
         } else {
           const goalRes = parseSmartNumber(rawGoal, {
             allowNegative: false,
-            min: 1,
+            min: 0,
             max: MAX_VALUE,
+            base: ctr.base,
           });
-          if (goalRes.valid && goalRes.value >= 1) {
+          if (goalRes.valid && goalRes.value === 0) {
+            el.settingGoalError.classList.add('hidden');
+            ctr.goal = null;
+            el.settingGoal.value = '';
+          } else if (goalRes.valid && goalRes.value >= 1) {
             el.settingGoalError.classList.add('hidden');
             ctr.goal = goalRes.value;
-            el.settingGoal.value = formatNumber(goalRes.value);
+            el.settingGoal.value = formatNumber(goalRes.value, ctr.base);
           } else {
             el.settingGoalError.textContent = goalRes.error || 'Goal must be 1 to 1 trillion.';
             el.settingGoalError.classList.remove('hidden');
@@ -2266,14 +2692,31 @@
         }
       }
 
-      // Quick Set Helper Buttons in Settings (0, 1B, 1T)
-      document.querySelectorAll('[data-quick-set]').forEach((btn) => {
+      // Base Selector Buttons in Settings
+      el.settingBaseButtons.forEach((btn) => {
         btn.addEventListener('click', () => {
-          const val = Number(btn.dataset.quickSet);
-          el.settingValue.value = formatNumber(val);
+          const nextBase = Number(btn.dataset.settingBase);
+          const ctr = getActiveCounter();
+          if (!VALID_BASES.includes(nextBase) || ctr.base === nextBase) return;
+          // Commit any valid pending input changes in the current base before converting
           validateAndCommitSettingsInputs();
+          ctr.base = nextBase;
+          saveState();
+          syncSettingsUI();
+          renderMainCounter();
           playSound('soft');
         });
+      });
+
+      // Quick Set Helper Buttons in Settings (delegated since they adapt to active base)
+      el.quickSetGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-quick-set]');
+        if (!btn) return;
+        const ctr = getActiveCounter();
+        const val = Number(btn.dataset.quickSet);
+        el.settingValue.value = formatNumber(val, ctr.base);
+        validateAndCommitSettingsInputs();
+        playSound('soft');
       });
 
       el.btnClearGoal.addEventListener('click', () => {
@@ -2383,6 +2826,9 @@
         } else if (key === 'm' || key === 'M') {
           e.preventDefault();
           openDrawer();
+        } else if (key === 'b' || key === 'B') {
+          e.preventDefault();
+          cycleActiveBase();
         } else if (key === '?') {
           e.preventDefault();
           openInfo();

@@ -4,11 +4,12 @@ A minimalist, distraction-free counter web app (`nathan-counter`) supporting exa
 
 ## Features
 
-- Exact integer counting up to 1 Trillion (with optional negative values)
-- Multiple saved counters with independent themes, step sizes, and goals (`localStorage`)
-- Inline click-to-edit values with shorthand parsing (`10k`, `2.5m`, `500b`, `1t`)
-- Quick step multiplier pills (`+1`, `+100`, `+1K`, `+1M`, `+1B`, `+100B`) and press-and-hold acceleration
-- Keyboard shortcuts (`Space`/`↑`/`→`/`+`, `↓`/`←`/`-`, `R`, `S`, `M`) and subtle Web Audio sound effects
+- Exact integer counting up to 1 Trillion (with optional negative values) in **Base 10 (DEC)**, **Base 2 (BIN)**, and **Base 16 (HEX)**
+- Live cross-base conversions (DEC / BIN / HEX) and bit-length readouts
+- Multiple saved counters with independent bases, themes, step sizes, and goals (`localStorage`)
+- Inline click-to-edit values supporting decimal shorthand (`10k`, `2.5m`, `500b`, `1t`) as well as binary (`0b...`), hex (`0x...`), and explicit decimal (`0d...`) input
+- Base-aware quick step multiplier pills (powers of 10, powers of 2, or powers of 16) and press-and-hold acceleration
+- Keyboard shortcuts (`Space`/`↑`/`→`/`+`, `↓`/`←`/`-`, `B` to cycle base, `R`, `S`, `M`) and subtle Web Audio sound effects
 - 8 built-in color themes and responsive mobile/desktop layouts
 
 ## Local Usage
