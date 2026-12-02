@@ -1,0 +1,2399 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="midnight">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nathan's Counter</title>
+
+  <!-- Google Fonts: Inter for crisp minimalist typography & tabular numerals -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* =========================================================================
+       THEME DESIGN TOKENS (CSS Custom Properties for Instant Theme Transitions)
+       ========================================================================= */
+    :root,
+    [data-theme="midnight"] {
+      --bg: #0b0c10;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.045), transparent 65%);
+      --fg: #f4f5f7;
+      --fg-muted: rgba(244, 245, 247, 0.56);
+      --fg-subtle: rgba(244, 245, 247, 0.36);
+      --surface: rgba(255, 255, 255, 0.06);
+      --surface-hover: rgba(255, 255, 255, 0.12);
+      --surface-active: rgba(255, 255, 255, 0.18);
+      --border: rgba(255, 255, 255, 0.12);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --modal-bg: rgba(17, 19, 25, 0.88);
+      --drawer-bg: rgba(14, 16, 22, 0.94);
+      --accent: #f4f5f7;
+      --accent-fg: #0b0c10;
+      --progress-track: rgba(255, 255, 255, 0.12);
+      --progress-fill: #f4f5f7;
+      --danger: #f87171;
+      --success: #4ade80;
+      --shadow-btn: 0 10px 30px -10px rgba(0, 0, 0, 0.55);
+    }
+
+    [data-theme="light"] {
+      --bg: #f6f7f9;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(17, 19, 24, 0.03), transparent 65%);
+      --fg: #111318;
+      --fg-muted: rgba(17, 19, 24, 0.56);
+      --fg-subtle: rgba(17, 19, 24, 0.36);
+      --surface: rgba(17, 19, 24, 0.05);
+      --surface-hover: rgba(17, 19, 24, 0.10);
+      --surface-active: rgba(17, 19, 24, 0.15);
+      --border: rgba(17, 19, 24, 0.11);
+      --border-strong: rgba(17, 19, 24, 0.24);
+      --modal-bg: rgba(255, 255, 255, 0.90);
+      --drawer-bg: rgba(250, 251, 252, 0.96);
+      --accent: #111318;
+      --accent-fg: #ffffff;
+      --progress-track: rgba(17, 19, 24, 0.10);
+      --progress-fill: #111318;
+      --danger: #dc2626;
+      --success: #16a34a;
+      --shadow-btn: 0 10px 28px -12px rgba(17, 19, 24, 0.18);
+    }
+
+    [data-theme="cobalt"] {
+      --bg: #133b8a;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.09), transparent 65%);
+      --fg: #ffffff;
+      --fg-muted: rgba(255, 255, 255, 0.68);
+      --fg-subtle: rgba(255, 255, 255, 0.42);
+      --surface: rgba(255, 255, 255, 0.10);
+      --surface-hover: rgba(255, 255, 255, 0.18);
+      --surface-active: rgba(255, 255, 255, 0.26);
+      --border: rgba(255, 255, 255, 0.18);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --modal-bg: rgba(12, 41, 98, 0.90);
+      --drawer-bg: rgba(10, 35, 86, 0.95);
+      --accent: #ffffff;
+      --accent-fg: #133b8a;
+      --progress-track: rgba(255, 255, 255, 0.18);
+      --progress-fill: #ffffff;
+      --danger: #fca5a5;
+      --success: #86efac;
+      --shadow-btn: 0 10px 30px -10px rgba(7, 23, 58, 0.5);
+    }
+
+    [data-theme="emerald"] {
+      --bg: #0b4f3a;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.08), transparent 65%);
+      --fg: #f4fbf8;
+      --fg-muted: rgba(244, 251, 248, 0.68);
+      --fg-subtle: rgba(244, 251, 248, 0.42);
+      --surface: rgba(255, 255, 255, 0.10);
+      --surface-hover: rgba(255, 255, 255, 0.18);
+      --surface-active: rgba(255, 255, 255, 0.25);
+      --border: rgba(255, 255, 255, 0.18);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --modal-bg: rgba(8, 56, 41, 0.90);
+      --drawer-bg: rgba(6, 48, 35, 0.95);
+      --accent: #f4fbf8;
+      --accent-fg: #0b4f3a;
+      --progress-track: rgba(255, 255, 255, 0.18);
+      --progress-fill: #f4fbf8;
+      --danger: #fca5a5;
+      --success: #bbf7d0;
+      --shadow-btn: 0 10px 30px -10px rgba(4, 33, 24, 0.5);
+    }
+
+    [data-theme="crimson"] {
+      --bg: #7f1727;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.08), transparent 65%);
+      --fg: #fff7f8;
+      --fg-muted: rgba(255, 247, 248, 0.68);
+      --fg-subtle: rgba(255, 247, 248, 0.42);
+      --surface: rgba(255, 255, 255, 0.10);
+      --surface-hover: rgba(255, 255, 255, 0.18);
+      --surface-active: rgba(255, 255, 255, 0.26);
+      --border: rgba(255, 255, 255, 0.18);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --modal-bg: rgba(94, 16, 28, 0.90);
+      --drawer-bg: rgba(80, 13, 24, 0.95);
+      --accent: #fff7f8;
+      --accent-fg: #7f1727;
+      --progress-track: rgba(255, 255, 255, 0.18);
+      --progress-fill: #fff7f8;
+      --danger: #fde047;
+      --success: #86efac;
+      --shadow-btn: 0 10px 30px -10px rgba(56, 8, 16, 0.55);
+    }
+
+    [data-theme="purple"] {
+      --bg: #3b1e68;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.09), transparent 65%);
+      --fg: #faf7ff;
+      --fg-muted: rgba(250, 247, 255, 0.68);
+      --fg-subtle: rgba(250, 247, 255, 0.42);
+      --surface: rgba(255, 255, 255, 0.10);
+      --surface-hover: rgba(255, 255, 255, 0.18);
+      --surface-active: rgba(255, 255, 255, 0.25);
+      --border: rgba(255, 255, 255, 0.18);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --modal-bg: rgba(44, 21, 79, 0.90);
+      --drawer-bg: rgba(37, 17, 68, 0.95);
+      --accent: #faf7ff;
+      --accent-fg: #3b1e68;
+      --progress-track: rgba(255, 255, 255, 0.18);
+      --progress-fill: #faf7ff;
+      --danger: #fca5a5;
+      --success: #86efac;
+      --shadow-btn: 0 10px 30px -10px rgba(24, 10, 48, 0.55);
+    }
+
+    [data-theme="amber"] {
+      --bg: #8a4b08;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.09), transparent 65%);
+      --fg: #fffcf5;
+      --fg-muted: rgba(255, 252, 245, 0.72);
+      --fg-subtle: rgba(255, 252, 245, 0.44);
+      --surface: rgba(255, 255, 255, 0.11);
+      --surface-hover: rgba(255, 255, 255, 0.19);
+      --surface-active: rgba(255, 255, 255, 0.27);
+      --border: rgba(255, 255, 255, 0.20);
+      --border-strong: rgba(255, 255, 255, 0.36);
+      --modal-bg: rgba(102, 54, 6, 0.92);
+      --drawer-bg: rgba(88, 46, 5, 0.96);
+      --accent: #fffcf5;
+      --accent-fg: #8a4b08;
+      --progress-track: rgba(255, 255, 255, 0.20);
+      --progress-fill: #fffcf5;
+      --danger: #fecaca;
+      --success: #bbf7d0;
+      --shadow-btn: 0 10px 30px -10px rgba(61, 31, 2, 0.5);
+    }
+
+    [data-theme="teal"] {
+      --bg: #0c4a56;
+      --bg-radial: radial-gradient(circle at 50% 25%, rgba(255, 255, 255, 0.08), transparent 65%);
+      --fg: #f2fbfc;
+      --fg-muted: rgba(242, 251, 252, 0.68);
+      --fg-subtle: rgba(242, 251, 252, 0.42);
+      --surface: rgba(255, 255, 255, 0.10);
+      --surface-hover: rgba(255, 255, 255, 0.18);
+      --surface-active: rgba(255, 255, 255, 0.25);
+      --border: rgba(255, 255, 255, 0.18);
+      --border-strong: rgba(255, 255, 255, 0.34);
+      --modal-bg: rgba(9, 55, 64, 0.90);
+      --drawer-bg: rgba(7, 46, 54, 0.95);
+      --accent: #f2fbfc;
+      --accent-fg: #0c4a56;
+      --progress-track: rgba(255, 255, 255, 0.18);
+      --progress-fill: #f2fbfc;
+      --danger: #fca5a5;
+      --success: #86efac;
+      --shadow-btn: 0 10px 30px -10px rgba(4, 30, 36, 0.55);
+    }
+
+    /* =========================================================================
+       BASE LAYOUT, TYPOGRAPHY & SMOOTH TRANSITIONS
+       ========================================================================= */
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      background-image: var(--bg-radial);
+      color: var(--fg);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background-color 320ms cubic-bezier(0.22, 1, 0.36, 1),
+                  color 320ms cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Tabular numerals prevent horizontal jitter during fast counting */
+    .tabular-nums-strict {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+
+    /* Theme-aware utility classes */
+    .t-surface {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .t-surface-interactive {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: background-color 180ms ease, border-color 180ms ease, transform 160ms cubic-bezier(0.2, 0.9, 0.3, 1.3), opacity 180ms ease;
+    }
+    .t-surface-interactive:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+    .t-surface-interactive:active:not(:disabled),
+    .t-surface-interactive.is-pressed {
+      background-color: var(--surface-active);
+      transform: scale(0.92);
+    }
+    .t-muted {
+      color: var(--fg-muted);
+    }
+    .t-subtle {
+      color: var(--fg-subtle);
+    }
+    .t-accent-pill {
+      background-color: var(--accent);
+      color: var(--accent-fg);
+      border: 1px solid transparent;
+    }
+    .t-modal-card {
+      background-color: var(--modal-bg);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .t-drawer-panel {
+      background-color: var(--drawer-bg);
+      border-right: 1px solid var(--border);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+    }
+    .t-input {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease;
+    }
+    .t-input:focus {
+      outline: none;
+      border-color: var(--border-strong);
+      background-color: var(--surface-hover);
+      box-shadow: 0 0 0 3px var(--surface);
+    }
+    .t-input::placeholder {
+      color: var(--fg-subtle);
+    }
+
+    /* Main Circular Action Buttons */
+    .counter-circle-btn {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-btn);
+      color: var(--fg);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 160ms ease,
+                  border-color 160ms ease,
+                  transform 180ms cubic-bezier(0.22, 1.35, 0.36, 1),
+                  opacity 180ms ease;
+    }
+    .counter-circle-btn:hover:not(:disabled) {
+      background-color: var(--surface-hover);
+      border-color: var(--border-strong);
+      transform: scale(1.04);
+    }
+    .counter-circle-btn:active:not(:disabled),
+    .counter-circle-btn.is-pressed {
+      background-color: var(--surface-active);
+      transform: scale(0.91);
+    }
+    .counter-circle-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    /* Smooth Counter Font Scaling & Micro-Feedback Animations */
+    #counter-value {
+      transition: font-size 160ms cubic-bezier(0.22, 1, 0.36, 1),
+                  transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+                  opacity 160ms ease;
+      line-height: 1.06;
+      letter-spacing: -0.03em;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    @keyframes boundShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      45% { transform: translateX(7px); }
+      70% { transform: translateX(-4px); }
+      88% { transform: translateX(3px); }
+    }
+    .animate-bound-shake {
+      animation: boundShake 320ms cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes goalPulse {
+      0% { transform: scale(1); filter: drop-shadow(0 0 0px transparent); }
+      35% { transform: scale(1.035); filter: drop-shadow(0 0 24px rgba(255, 255, 255, 0.35)); }
+      100% { transform: scale(1); filter: drop-shadow(0 0 0px transparent); }
+    }
+    .animate-goal-pulse {
+      animation: goalPulse 680ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes countPop {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.018); }
+      100% { transform: scale(1); }
+    }
+    .animate-count-pop {
+      animation: countPop 140ms ease-out both;
+    }
+
+    /* Toggle Switch */
+    .switch-track {
+      width: 44px;
+      height: 26px;
+      border-radius: 9999px;
+      background-color: var(--surface-active);
+      border: 1px solid var(--border);
+      position: relative;
+      transition: background-color 200ms ease, border-color 200ms ease;
+      flex-shrink: 0;
+    }
+    .switch-track[aria-checked="true"] {
+      background-color: var(--accent);
+      border-color: transparent;
+    }
+    .switch-thumb {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      background-color: var(--fg);
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), background-color 200ms ease;
+    }
+    .switch-track[aria-checked="true"] .switch-thumb {
+      transform: translateX(18px);
+      background-color: var(--accent-fg);
+    }
+
+    /* Custom subtle scrollbar for modals & drawers */
+    .subtle-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .subtle-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .subtle-scroll::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 9999px;
+    }
+    .subtle-scroll::-webkit-scrollbar-thumb:hover {
+      background: var(--border-strong);
+    }
+
+    /* Focus visibility for keyboard accessibility */
+    button:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2px solid var(--fg);
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] selection:bg-white/20">
+
+  <!-- =========================================================================
+       TOP MINIMAL TRANSLUCENT HEADER BAR
+       ========================================================================= -->
+  <header class="w-full sticky top-0 z-20 px-4 sm:px-6 py-3 sm:py-4 flex items-center justify-between gap-3 backdrop-blur-md"
+          style="background-color: color-mix(in srgb, var(--bg) 68%, transparent);">
+    <!-- Left: Multi-Counter Drawer Trigger & Inline Editable Title -->
+    <div class="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
+      <button id="btn-open-drawer"
+              type="button"
+              aria-label="Open counters list"
+              title="Counters (M)"
+              class="t-surface-interactive relative flex items-center justify-center w-10 h-10 rounded-full shrink-0">
+        <!-- Layers / List Icon -->
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h10" />
+        </svg>
+        <span id="counter-count-badge"
+              class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold flex items-center justify-center t-accent-pill shadow-sm tabular-nums-strict">
+          1
+        </span>
+      </button>
+
+      <!-- Inline Editable Counter Title -->
+      <div class="min-w-0 flex items-center">
+        <button id="title-display"
+                type="button"
+                aria-label="Rename counter"
+                title="Click to rename counter"
+                class="group flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-white/5 transition-colors max-w-[180px] sm:max-w-[280px] md:max-w-[360px] text-left">
+          <span id="title-text" class="text-sm sm:text-base font-semibold tracking-tight truncate">Nathan's Counter</span>
+          <svg class="w-3.5 h-3.5 opacity-0 group-hover:opacity-60 transition-opacity shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+          </svg>
+        </button>
+        <input id="title-input"
+               type="text"
+               maxlength="48"
+               aria-label="Counter title"
+               class="hidden t-input text-sm sm:text-base font-semibold tracking-tight px-2.5 py-1 rounded-xl w-44 sm:w-64" />
+      </div>
+    </div>
+
+    <!-- Right: Info/Shortcuts, Reset, Settings -->
+    <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      <button id="btn-open-info"
+              type="button"
+              aria-label="Keyboard shortcuts and info"
+              title="Info & Shortcuts (?)"
+              class="t-surface-interactive flex items-center justify-center w-10 h-10 rounded-full">
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 16v-4m0-3.5h.01" />
+        </svg>
+      </button>
+
+      <button id="btn-reset"
+              type="button"
+              aria-label="Reset counter to zero"
+              title="Reset (R)"
+              class="t-surface-interactive flex items-center justify-center w-10 h-10 rounded-full">
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+
+      <button id="btn-open-settings"
+              type="button"
+              aria-label="Open settings"
+              title="Settings (S)"
+              class="t-surface-interactive flex items-center justify-center w-10 h-10 rounded-full">
+        <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <circle cx="12" cy="12" r="3" />
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- =========================================================================
+       MAIN DISTRACTION-FREE COUNTER STAGE
+       ========================================================================= -->
+  <main class="flex-1 w-full flex flex-col items-center justify-center px-4 sm:px-8 md:px-12 pb-8 pt-2 relative">
+
+    <!-- Main Stage Row: Side Buttons on md+, Stacked Buttons Below on Mobile -->
+    <div class="w-full max-w-7xl flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8">
+
+      <!-- Desktop Left Decrement Button (hidden on narrow mobile, mirrored below) -->
+      <div class="hidden md:flex items-center justify-center shrink-0">
+        <button id="btn-dec-desktop"
+                type="button"
+                aria-label="Decrement counter"
+                class="counter-circle-btn w-20 h-20 lg:w-24 lg:h-24 rounded-full flex items-center justify-center"
+                data-action="dec">
+          <svg class="w-8 h-8 lg:w-9 lg:h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" d="M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Centerpiece Number Display + Readout + Goal Bar -->
+      <div class="w-full flex-1 min-w-0 flex flex-col items-center justify-center text-center">
+
+        <!-- Auto-Scaling Counter Display Wrapper -->
+        <div id="counter-measure-box" class="w-full flex items-center justify-center min-h-[120px] sm:min-h-[160px] md:min-h-[210px] relative">
+          <!-- Click-to-edit Counter Number -->
+          <button id="counter-value"
+                  type="button"
+                  aria-live="polite"
+                  aria-label="Current count, click to edit directly"
+                  title="Click to type any number up to 1 trillion (e.g. 500b, 1t)"
+                  class="tabular-nums-strict font-bold whitespace-nowrap bg-transparent border-0 p-2 rounded-3xl hover:bg-white/[0.03] transition-colors cursor-text focus:outline-none">
+            0
+          </button>
+
+          <!-- Direct Inline Counter Input (shown on click) -->
+          <div id="counter-inline-edit-wrap" class="hidden w-full flex-col items-center justify-center gap-2">
+            <input id="counter-inline-input"
+                   type="text"
+                   inputmode="text"
+                   autocomplete="off"
+                   spellcheck="false"
+                   aria-label="Enter counter value up to 1 trillion"
+                   placeholder="e.g. 500b or 1,000,000"
+                   class="tabular-nums-strict font-bold text-center w-full max-w-3xl bg-transparent border-b-2 pb-1 focus:outline-none"
+                   style="border-color: var(--border-strong); color: var(--fg);" />
+            <p class="text-xs t-muted">Press Enter to apply · Supports commas &amp; shorthand (10k, 2.5m, 500b, 1t)</p>
+          </div>
+        </div>
+
+        <!-- Secondary Readout: Human-Readable Scale & Bound Notice -->
+        <div class="min-h-[30px] mt-1 flex flex-wrap items-center justify-center gap-2">
+          <span id="human-scale"
+                class="text-sm sm:text-base font-medium tracking-wide t-muted transition-opacity duration-200 opacity-0">
+          </span>
+          <span id="bound-badge"
+                class="hidden text-xs font-semibold px-2.5 py-0.5 rounded-full t-surface tracking-wide">
+          </span>
+        </div>
+
+        <!-- Optional Goal / Target Progress Bar -->
+        <div id="goal-container" class="hidden w-full max-w-md mt-4 px-2 transition-all duration-300">
+          <div class="flex items-center justify-between text-xs font-medium t-muted mb-1.5 tabular-nums-strict">
+            <span id="goal-label">Goal: 0</span>
+            <span id="goal-percent">0%</span>
+          </div>
+          <div class="w-full h-1.5 rounded-full overflow-hidden" style="background-color: var(--progress-track);">
+            <div id="goal-bar"
+                 class="h-full rounded-full transition-all duration-300 ease-out"
+                 style="width: 0%; background-color: var(--progress-fill);">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Right Increment Button -->
+      <div class="hidden md:flex items-center justify-center shrink-0">
+        <button id="btn-inc-desktop"
+                type="button"
+                aria-label="Increment counter"
+                class="counter-circle-btn w-20 h-20 lg:w-24 lg:h-24 rounded-full flex items-center justify-center"
+                data-action="inc">
+          <svg class="w-8 h-8 lg:w-9 lg:h-9" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Mobile Decrement / Increment Row (positioned ergonomically below counter) -->
+      <div class="flex md:hidden items-center justify-center gap-8 mt-2 w-full">
+        <button id="btn-dec-mobile"
+                type="button"
+                aria-label="Decrement counter"
+                class="counter-circle-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center"
+                data-action="dec">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" d="M5 12h14" />
+          </svg>
+        </button>
+
+        <button id="btn-inc-mobile"
+                type="button"
+                aria-label="Increment counter"
+                class="counter-circle-btn w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center"
+                data-action="inc">
+          <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+            <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Quick Step Multiplier Pills (Toggleable in Settings) -->
+    <div id="quick-step-bar"
+         class="mt-8 md:mt-12 w-full max-w-2xl flex flex-col items-center gap-2.5 transition-all duration-300">
+      <div class="flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Quick increment step selector">
+        <button type="button" data-step="1" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+1</button>
+        <button type="button" data-step="100" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+100</button>
+        <button type="button" data-step="1000" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+1K</button>
+        <button type="button" data-step="1000000" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+1M</button>
+        <button type="button" data-step="1000000000" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+1B</button>
+        <button type="button" data-step="100000000000" class="step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive">+100B</button>
+        <button id="step-pill-custom" type="button" class="hidden step-pill px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-medium tabular-nums-strict t-surface-interactive"></button>
+      </div>
+      <div id="active-step-hint" class="text-[11px] t-subtle tracking-wide">
+        Step: 1 · Tap number to edit · Hold − / + to accelerate
+      </div>
+    </div>
+  </main>
+
+  <!-- =========================================================================
+       MULTI-COUNTER SLIDE-OVER DRAWER
+       ========================================================================= -->
+  <div id="drawer-overlay"
+       class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-[2px] opacity-0 transition-opacity duration-250"
+       aria-hidden="true">
+  </div>
+
+  <aside id="counters-drawer"
+         aria-label="Multiple counters"
+         class="fixed top-0 left-0 bottom-0 z-50 w-[88vw] max-w-sm t-drawer-panel flex flex-col transform -translate-x-full transition-transform duration-300 ease-out shadow-2xl">
+    <!-- Drawer Header -->
+    <div class="px-5 py-4 flex items-center justify-between border-b" style="border-color: var(--border);">
+      <div>
+        <h2 class="text-base font-semibold tracking-tight">Counters</h2>
+        <p class="text-xs t-muted mt-0.5">Each counter saves its own theme &amp; goal</p>
+      </div>
+      <button id="btn-close-drawer"
+              type="button"
+              aria-label="Close counters drawer"
+              class="t-surface-interactive w-9 h-9 rounded-full flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Counter List -->
+    <div id="drawer-counter-list" class="flex-1 overflow-y-auto subtle-scroll p-4 space-y-2.5">
+      <!-- Rendered dynamically -->
+    </div>
+
+    <!-- Drawer Footer: New Counter Button -->
+    <div class="p-4 border-t" style="border-color: var(--border);">
+      <button id="btn-new-counter"
+              type="button"
+              class="w-full py-3 px-4 rounded-2xl font-semibold text-sm flex items-center justify-center gap-2 t-accent-pill hover:opacity-90 active:scale-[0.98] transition-all">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" d="M12 5v14M5 12h14" />
+        </svg>
+        New Counter
+      </button>
+    </div>
+  </aside>
+
+  <!-- =========================================================================
+       SETTINGS GLASSMORPHIC MODAL
+       ========================================================================= -->
+  <div id="settings-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="settings-modal-title"
+       class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm opacity-0 transition-opacity duration-200">
+    <div id="settings-card"
+         class="t-modal-card w-full max-w-md max-h-[90dvh] rounded-3xl shadow-2xl flex flex-col overflow-hidden transform scale-95 transition-transform duration-200">
+
+      <!-- Modal Header -->
+      <div class="px-6 py-4 flex items-center justify-between border-b" style="border-color: var(--border);">
+        <h2 id="settings-modal-title" class="text-base font-semibold tracking-tight">Settings</h2>
+        <button id="btn-close-settings"
+                type="button"
+                aria-label="Close settings"
+                class="t-surface-interactive w-9 h-9 rounded-full flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Content -->
+      <div class="p-6 overflow-y-auto subtle-scroll space-y-6">
+
+        <!-- Numeric Inputs Section -->
+        <div class="space-y-4">
+          <!-- Set Current Value -->
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="setting-value" class="text-xs font-semibold uppercase tracking-wider t-muted">Set Value</label>
+              <div class="flex items-center gap-1.5">
+                <button type="button" data-quick-set="0" class="text-[11px] px-2 py-0.5 rounded-lg t-surface-interactive">0</button>
+                <button type="button" data-quick-set="1000000000" class="text-[11px] px-2 py-0.5 rounded-lg t-surface-interactive">1B</button>
+                <button type="button" data-quick-set="1000000000000" class="text-[11px] px-2 py-0.5 rounded-lg t-surface-interactive">1T</button>
+              </div>
+            </div>
+            <input id="setting-value"
+                   type="text"
+                   autocomplete="off"
+                   placeholder="0 up to 1,000,000,000,000 (or 500b, 1t)"
+                   class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium tabular-nums-strict t-input" />
+            <p id="setting-value-error" class="hidden text-xs mt-1" style="color: var(--danger);"></p>
+          </div>
+
+          <!-- Custom Step & Goal Side by Side -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="setting-step" class="block text-xs font-semibold uppercase tracking-wider t-muted mb-1.5">Step / Increment</label>
+              <input id="setting-step"
+                     type="text"
+                     autocomplete="off"
+                     placeholder="1 to 1T"
+                     class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium tabular-nums-strict t-input" />
+              <p id="setting-step-error" class="hidden text-xs mt-1" style="color: var(--danger);"></p>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="setting-goal" class="text-xs font-semibold uppercase tracking-wider t-muted">Goal / Limit</label>
+                <button id="btn-clear-goal" type="button" class="text-[11px] t-muted hover:underline">Clear</button>
+              </div>
+              <input id="setting-goal"
+                     type="text"
+                     autocomplete="off"
+                     placeholder="Optional (e.g. 1m)"
+                     class="w-full px-3.5 py-2.5 rounded-2xl text-sm font-medium tabular-nums-strict t-input" />
+              <p id="setting-goal-error" class="hidden text-xs mt-1" style="color: var(--danger);"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Theme Color Swatches -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <span class="text-xs font-semibold uppercase tracking-wider t-muted">Color Theme</span>
+            <span id="active-theme-name" class="text-xs font-medium t-muted">Midnight Dark</span>
+          </div>
+          <div id="theme-swatch-grid" class="grid grid-cols-4 gap-2.5">
+            <!-- Swatches injected by JS -->
+          </div>
+        </div>
+
+        <!-- Preference Toggles -->
+        <div class="space-y-3 pt-1 border-t" style="border-color: var(--border);">
+          <div class="flex items-center justify-between gap-4 py-1">
+            <div>
+              <div class="text-sm font-medium">Comma Formatting</div>
+              <div class="text-xs t-muted">1,000,000,000,000 vs 1000000000000</div>
+            </div>
+            <button id="toggle-commas" type="button" role="switch" aria-checked="true" aria-label="Toggle comma formatting" class="switch-track">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 py-1">
+            <div>
+              <div class="text-sm font-medium">Allow Negative Numbers</div>
+              <div class="text-xs t-muted">Count down to −1 trillion</div>
+            </div>
+            <button id="toggle-negatives" type="button" role="switch" aria-checked="false" aria-label="Toggle negative numbers" class="switch-track">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 py-1">
+            <div>
+              <div class="text-sm font-medium">Subtle Sound Effects</div>
+              <div class="text-xs t-muted">Tactile mechanical click &amp; goal chime</div>
+            </div>
+            <button id="toggle-sound" type="button" role="switch" aria-checked="true" aria-label="Toggle sound effects" class="switch-track">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+
+          <div class="flex items-center justify-between gap-4 py-1">
+            <div>
+              <div class="text-sm font-medium">Show Quick Step Bar</div>
+              <div class="text-xs t-muted">Fast +1, +1K, +1M, +1B, +100B pills</div>
+            </div>
+            <button id="toggle-quicksteps" type="button" role="switch" aria-checked="true" aria-label="Toggle quick step bar" class="switch-track">
+              <span class="switch-thumb"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 border-t flex items-center justify-end gap-2.5" style="border-color: var(--border);">
+        <button id="btn-apply-settings"
+                type="button"
+                class="px-5 py-2.5 rounded-2xl text-sm font-semibold t-accent-pill hover:opacity-90 active:scale-[0.98] transition-all">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       INFO & KEYBOARD SHORTCUTS MODAL
+       ========================================================================= -->
+  <div id="info-modal"
+       role="dialog"
+       aria-modal="true"
+       aria-labelledby="info-modal-title"
+       class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/55 backdrop-blur-sm opacity-0 transition-opacity duration-200">
+    <div id="info-card"
+         class="t-modal-card w-full max-w-md max-h-[88dvh] rounded-3xl shadow-2xl flex flex-col overflow-hidden transform scale-95 transition-transform duration-200">
+      <div class="px-6 py-4 flex items-center justify-between border-b" style="border-color: var(--border);">
+        <h2 id="info-modal-title" class="text-base font-semibold tracking-tight">Shortcuts &amp; Tips</h2>
+        <button id="btn-close-info"
+                type="button"
+                aria-label="Close info modal"
+                class="t-surface-interactive w-9 h-9 rounded-full flex items-center justify-center">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto subtle-scroll space-y-5 text-sm">
+        <p class="t-muted leading-relaxed">
+          Count cleanly with exact integer precision all the way up to <strong style="color: var(--fg);">1,000,000,000,000</strong> (1 Trillion) and down to <strong style="color: var(--fg);">−1 Trillion</strong>.
+        </p>
+
+        <!-- Shortcut Grid -->
+        <div class="space-y-2">
+          <div class="text-xs font-semibold uppercase tracking-wider t-muted mb-2">Keyboard Shortcuts</div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl t-surface">
+            <span>Increment</span>
+            <div class="flex items-center gap-1.5 text-xs font-mono">
+              <kbd class="px-2 py-0.5 rounded-lg t-surface">Space</kbd>
+              <kbd class="px-2 py-0.5 rounded-lg t-surface">↑</kbd>
+              <kbd class="px-2 py-0.5 rounded-lg t-surface">→</kbd>
+              <kbd class="px-2 py-0.5 rounded-lg t-surface">+</kbd>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl t-surface">
+            <span>Decrement</span>
+            <div class="flex items-center gap-1.5 text-xs font-mono">
+              <kbd class="px-2 py-0.5 rounded-lg t-surface">↓</kbd>
+              <kbd class="px-2 py-0.5 rounded-lg t-surface">←</kbd>
+              <kbd class="px-2 py-0.5 rounded-lg t-surface">−</kbd>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl t-surface">
+            <span>Reset Counter</span>
+            <kbd class="px-2 py-0.5 rounded-lg text-xs font-mono t-surface">R</kbd>
+          </div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl t-surface">
+            <span>Open Settings</span>
+            <kbd class="px-2 py-0.5 rounded-lg text-xs font-mono t-surface">S</kbd>
+          </div>
+
+          <div class="flex items-center justify-between py-2 px-3 rounded-2xl t-surface">
+            <span>Counters Drawer</span>
+            <kbd class="px-2 py-0.5 rounded-lg text-xs font-mono t-surface">M</kbd>
+          </div>
+        </div>
+
+        <!-- Pro Tips -->
+        <div class="space-y-1.5 pt-2 border-t" style="border-color: var(--border);">
+          <div class="text-xs font-semibold uppercase tracking-wider t-muted mb-1">Pro Tips</div>
+          <ul class="text-xs t-muted space-y-1.5 list-disc pl-4 leading-relaxed">
+            <li>Click the main number directly to type any value, including shorthand like <code class="px-1 py-0.5 rounded t-surface">250k</code>, <code class="px-1 py-0.5 rounded t-surface">1.5m</code>, <code class="px-1 py-0.5 rounded t-surface">500b</code>, or <code class="px-1 py-0.5 rounded t-surface">1t</code>.</li>
+            <li>Press and hold <strong>−</strong> or <strong>+</strong> for smooth auto-repeat acceleration.</li>
+            <li>Accidentally reset? Use the instant <strong>Undo</strong> toast at the bottom.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       UNDO / STATUS TOAST NOTIFICATION
+       ========================================================================= -->
+  <div id="toast-container"
+       aria-live="polite"
+       class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-2 w-[92vw] max-w-sm">
+    <div id="toast-banner"
+         class="hidden pointer-events-auto t-modal-card px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-4 w-full transform translate-y-4 opacity-0 transition-all duration-250">
+      <span id="toast-message" class="text-xs sm:text-sm font-medium truncate">Counter reset to 0</span>
+      <button id="toast-undo-btn"
+              type="button"
+              class="hidden px-3 py-1 rounded-xl text-xs font-semibold t-accent-pill hover:opacity-90 active:scale-95 transition-all shrink-0">
+        Undo
+      </button>
+    </div>
+  </div>
+
+  <!-- =========================================================================
+       APPLICATION SCRIPT
+       ========================================================================= -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* -----------------------------------------------------------------------
+         CONSTANTS & THEME DEFINITIONS
+         ----------------------------------------------------------------------- */
+      const MAX_VALUE = 1_000_000_000_000; // 1 Trillion (exact safe integer)
+      const MIN_NEGATIVE = -1_000_000_000_000; // -1 Trillion
+      const STORAGE_KEY = 'nathans_counter_v1';
+      const PRESET_STEPS = [1, 100, 1_000, 1_000_000, 1_000_000_000, 100_000_000_000];
+
+      const THEMES = [
+        { id: 'midnight', name: 'Midnight Dark', swatch: '#181b24', ring: '#ffffff' },
+        { id: 'light',    name: 'Crisp Light',   swatch: '#eef0f4', ring: '#111318' },
+        { id: 'cobalt',   name: 'Cobalt Blue',   swatch: '#1d4ed8', ring: '#ffffff' },
+        { id: 'emerald',  name: 'Emerald Green', swatch: '#0f7656', ring: '#ffffff' },
+        { id: 'crimson',  name: 'Crimson Red',   swatch: '#b42338', ring: '#ffffff' },
+        { id: 'purple',   name: 'Royal Purple',  swatch: '#5b2ea6', ring: '#ffffff' },
+        { id: 'amber',    name: 'Amber Gold',    swatch: '#c26c0c', ring: '#ffffff' },
+        { id: 'teal',     name: 'Deep Teal',     swatch: '#0e6d7e', ring: '#ffffff' },
+      ];
+
+      /* -----------------------------------------------------------------------
+         DOM ELEMENT REFERENCES
+         ----------------------------------------------------------------------- */
+      const el = {
+        html: document.documentElement,
+        // Header
+        btnOpenDrawer: document.getElementById('btn-open-drawer'),
+        counterCountBadge: document.getElementById('counter-count-badge'),
+        titleDisplay: document.getElementById('title-display'),
+        titleText: document.getElementById('title-text'),
+        titleInput: document.getElementById('title-input'),
+        btnOpenInfo: document.getElementById('btn-open-info'),
+        btnReset: document.getElementById('btn-reset'),
+        btnOpenSettings: document.getElementById('btn-open-settings'),
+        // Main stage
+        measureBox: document.getElementById('counter-measure-box'),
+        counterValue: document.getElementById('counter-value'),
+        inlineEditWrap: document.getElementById('counter-inline-edit-wrap'),
+        inlineInput: document.getElementById('counter-inline-input'),
+        humanScale: document.getElementById('human-scale'),
+        boundBadge: document.getElementById('bound-badge'),
+        goalContainer: document.getElementById('goal-container'),
+        goalLabel: document.getElementById('goal-label'),
+        goalPercent: document.getElementById('goal-percent'),
+        goalBar: document.getElementById('goal-bar'),
+        decButtons: [
+          document.getElementById('btn-dec-desktop'),
+          document.getElementById('btn-dec-mobile'),
+        ],
+        incButtons: [
+          document.getElementById('btn-inc-desktop'),
+          document.getElementById('btn-inc-mobile'),
+        ],
+        quickStepBar: document.getElementById('quick-step-bar'),
+        stepPills: Array.from(document.querySelectorAll('.step-pill[data-step]')),
+        customStepPill: document.getElementById('step-pill-custom'),
+        activeStepHint: document.getElementById('active-step-hint'),
+        // Drawer
+        drawerOverlay: document.getElementById('drawer-overlay'),
+        drawer: document.getElementById('counters-drawer'),
+        btnCloseDrawer: document.getElementById('btn-close-drawer'),
+        drawerList: document.getElementById('drawer-counter-list'),
+        btnNewCounter: document.getElementById('btn-new-counter'),
+        // Settings modal
+        settingsModal: document.getElementById('settings-modal'),
+        settingsCard: document.getElementById('settings-card'),
+        btnCloseSettings: document.getElementById('btn-close-settings'),
+        btnApplySettings: document.getElementById('btn-apply-settings'),
+        settingValue: document.getElementById('setting-value'),
+        settingValueError: document.getElementById('setting-value-error'),
+        settingStep: document.getElementById('setting-step'),
+        settingStepError: document.getElementById('setting-step-error'),
+        settingGoal: document.getElementById('setting-goal'),
+        settingGoalError: document.getElementById('setting-goal-error'),
+        btnClearGoal: document.getElementById('btn-clear-goal'),
+        themeSwatchGrid: document.getElementById('theme-swatch-grid'),
+        activeThemeName: document.getElementById('active-theme-name'),
+        toggleCommas: document.getElementById('toggle-commas'),
+        toggleNegatives: document.getElementById('toggle-negatives'),
+        toggleSound: document.getElementById('toggle-sound'),
+        toggleQuickSteps: document.getElementById('toggle-quicksteps'),
+        // Info modal
+        infoModal: document.getElementById('info-modal'),
+        infoCard: document.getElementById('info-card'),
+        btnCloseInfo: document.getElementById('btn-close-info'),
+        // Toast
+        toastBanner: document.getElementById('toast-banner'),
+        toastMessage: document.getElementById('toast-message'),
+        toastUndoBtn: document.getElementById('toast-undo-btn'),
+      };
+
+      /* -----------------------------------------------------------------------
+         APPLICATION STATE & PERSISTENCE
+         ----------------------------------------------------------------------- */
+      function generateId() {
+        return 'ctr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      function createCounterObject(overrides = {}) {
+        return {
+          id: generateId(),
+          title: "Nathan's Counter",
+          count: 0,
+          step: 1,
+          goal: null, // null or positive/non-zero integer up to 1T
+          theme: 'midnight',
+          ...overrides,
+        };
+      }
+
+      function getDefaultState() {
+        const initial = createCounterObject({ title: "Nathan's Counter", count: 0, step: 1, theme: 'midnight' });
+        return {
+          activeId: initial.id,
+          counters: [initial],
+          preferences: {
+            commas: true,
+            allowNegative: false,
+            sound: true,
+            showQuickSteps: true,
+          },
+        };
+      }
+
+      /**
+       * Loads persisted state safely from localStorage with validation.
+       */
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return getDefaultState();
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.counters) || parsed.counters.length === 0) {
+            return getDefaultState();
+          }
+
+          const prefs = {
+            commas: typeof parsed.preferences?.commas === 'boolean' ? parsed.preferences.commas : true,
+            allowNegative: typeof parsed.preferences?.allowNegative === 'boolean' ? parsed.preferences.allowNegative : false,
+            sound: typeof parsed.preferences?.sound === 'boolean' ? parsed.preferences.sound : true,
+            showQuickSteps: typeof parsed.preferences?.showQuickSteps === 'boolean' ? parsed.preferences.showQuickSteps : true,
+          };
+
+          const minAllowed = prefs.allowNegative ? MIN_NEGATIVE : 0;
+
+          const sanitizedCounters = parsed.counters.map((c, idx) => {
+            const safeCount = clampInt(Number.isFinite(c.count) ? Math.trunc(c.count) : 0, minAllowed, MAX_VALUE);
+            const safeStep = clampInt(Number.isFinite(c.step) && c.step >= 1 ? Math.trunc(c.step) : 1, 1, MAX_VALUE);
+            const safeGoal =
+              c.goal !== null && Number.isFinite(c.goal) && Math.trunc(c.goal) > 0
+                ? clampInt(Math.trunc(c.goal), 1, MAX_VALUE)
+                : null;
+            const safeTheme = THEMES.some((t) => t.id === c.theme) ? c.theme : 'midnight';
+            const safeTitle = typeof c.title === 'string' && c.title.trim() ? c.title.trim().slice(0, 48) : `Counter ${idx + 1}`;
+            return {
+              id: typeof c.id === 'string' && c.id ? c.id : generateId(),
+              title: safeTitle,
+              count: safeCount,
+              step: safeStep,
+              goal: safeGoal,
+              theme: safeTheme,
+            };
+          });
+
+          const activeExists = sanitizedCounters.some((c) => c.id === parsed.activeId);
+          return {
+            activeId: activeExists ? parsed.activeId : sanitizedCounters[0].id,
+            counters: sanitizedCounters,
+            preferences: prefs,
+          };
+        } catch (err) {
+          console.warn('Could not load saved counter state, using defaults.', err);
+          return getDefaultState();
+        }
+      }
+
+      let state = loadState();
+      let isInlineEditing = false;
+      let isTitleEditing = false;
+      let activeModal = null; // 'settings' | 'info' | 'drawer' | null
+      let undoAction = null;
+      let toastTimer = null;
+      let boundBadgeTimer = null;
+      let lastGoalCelebratedValue = null;
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          console.warn('Could not save state to localStorage.', err);
+        }
+      }
+
+      function getActiveCounter() {
+        let ctr = state.counters.find((c) => c.id === state.activeId);
+        if (!ctr) {
+          ctr = state.counters[0];
+          state.activeId = ctr.id;
+        }
+        return ctr;
+      }
+
+      function getMinAllowed() {
+        return state.preferences.allowNegative ? MIN_NEGATIVE : 0;
+      }
+
+      /* -----------------------------------------------------------------------
+         NUMBER UTILITIES: CLAMPING, FORMATTING & SMART SHORTHAND PARSING
+         ----------------------------------------------------------------------- */
+      function clampInt(val, min, max) {
+        const intVal = Math.trunc(val);
+        if (intVal < min) return min;
+        if (intVal > max) return max;
+        return intVal === 0 ? 0 : intVal; // Normalize -0 to 0
+      }
+
+      /**
+       * Formats an integer with or without thousand separators.
+       * Uses crisp Unicode minus sign (−) visually if desired, or standard '-' for crisp monospace alignment.
+       */
+      function formatNumber(num, useCommas = state.preferences.commas) {
+        const clean = Math.trunc(num) === 0 ? 0 : Math.trunc(num);
+        if (!useCommas) return String(clean);
+        return clean.toLocaleString('en-US');
+      }
+
+      /**
+       * Formats a compact label for step pills (e.g. 50000 -> "50K", 2500000 -> "2.5M").
+       */
+      function formatCompactStep(num) {
+        if (num >= 1_000_000_000_000) return trimZeros((num / 1e12).toFixed(2)) + 'T';
+        if (num >= 1_000_000_000) return trimZeros((num / 1e9).toFixed(2)) + 'B';
+        if (num >= 1_000_000) return trimZeros((num / 1e6).toFixed(2)) + 'M';
+        if (num >= 1_000) return trimZeros((num / 1e3).toFixed(2)) + 'K';
+        return String(num);
+      }
+
+      function trimZeros(str) {
+        return str.replace(/\.0+$|(\.\d*[1-9])0+$/, '$1');
+      }
+
+      /**
+       * Returns a human-readable scale readout when |num| >= 1,000.
+       * Uses truncation toward zero at 2 decimal places so 999,999,999,999
+       * accurately displays "999.99 Billion" rather than falsely rounding up to "1 Trillion".
+       */
+      function formatHumanScale(num) {
+        const abs = Math.abs(num);
+        if (abs < 1_000) return '';
+        const sign = num < 0 ? '−' : '';
+
+        if (abs >= 1_000_000_000_000) {
+          const val = Math.trunc((abs / 1_000_000_000_000) * 100) / 100;
+          return `${sign}${trimZeros(val.toFixed(2))} Trillion`;
+        }
+        if (abs >= 1_000_000_000) {
+          const val = Math.trunc((abs / 1_000_000_000) * 100) / 100;
+          return `${sign}${trimZeros(val.toFixed(2))} Billion`;
+        }
+        if (abs >= 1_000_000) {
+          const val = Math.trunc((abs / 1_000_000) * 100) / 100;
+          return `${sign}${trimZeros(val.toFixed(2))} Million`;
+        }
+        const val = Math.trunc((abs / 1_000) * 100) / 100;
+        return `${sign}${trimZeros(val.toFixed(2))} Thousand`;
+      }
+
+      /**
+       * Parses user-entered strings supporting commas and shorthand suffixes:
+       * e.g., "1,000,000", "500b", "1t", "2.5m", "-40k", "1 trillion"
+       */
+      function parseSmartNumber(inputStr, { allowNegative = true, min = MIN_NEGATIVE, max = MAX_VALUE } = {}) {
+        if (typeof inputStr !== 'string') return { valid: false, error: 'Enter a valid number.' };
+        const normalized = inputStr
+          .trim()
+          .replace(/,/g, '')
+          .replace(/−/g, '-')
+          .replace(/\s+/g, '')
+          .toLowerCase();
+
+        if (!normalized) return { valid: false, empty: true, error: 'Value cannot be empty.' };
+
+        const match = normalized.match(/^([+-]?)(\d+(?:\.\d+)?|\.\d+)(k|thousand|m|million|b|billion|t|trillion)?$/);
+        if (!match) {
+          return { valid: false, error: 'Use digits or shorthand like 10k, 2.5m, 500b, 1t.' };
+        }
+
+        const signStr = match[1];
+        const numPart = parseFloat(match[2]);
+        const suffix = match[3] || '';
+
+        if (!Number.isFinite(numPart)) {
+          return { valid: false, error: 'Number is not valid.' };
+        }
+
+        let multiplier = 1;
+        if (suffix === 'k' || suffix === 'thousand') multiplier = 1_000;
+        else if (suffix === 'm' || suffix === 'million') multiplier = 1_000_000;
+        else if (suffix === 'b' || suffix === 'billion') multiplier = 1_000_000_000;
+        else if (suffix === 't' || suffix === 'trillion') multiplier = 1_000_000_000_000;
+
+        let rawVal = Math.round(numPart * multiplier);
+        if (signStr === '-') rawVal = -rawVal;
+
+        if (!allowNegative && rawVal < 0) {
+          return { valid: false, error: 'Negative values are currently disabled.' };
+        }
+
+        let clamped = false;
+        let finalVal = rawVal;
+        if (finalVal > max) {
+          finalVal = max;
+          clamped = true;
+        } else if (finalVal < min) {
+          finalVal = min;
+          clamped = true;
+        }
+
+        return { valid: true, value: finalVal === 0 ? 0 : finalVal, clamped };
+      }
+
+      /* -----------------------------------------------------------------------
+         WEB AUDIO API: SUBTLE SYNTHESIZED MECHANICAL CLICK & CHIME
+         ----------------------------------------------------------------------- */
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!state.preferences.sound) return null;
+        try {
+          if (!audioCtx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            audioCtx = new AudioCtx();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          return audioCtx;
+        } catch {
+          return null;
+        }
+      }
+
+      /**
+       * Synthesizes a crisp, whisper-subtle tactile click.
+       * @param {'inc'|'dec'|'limit'|'goal'|'soft'} type
+       */
+      function playSound(type) {
+        const ctx = ensureAudioContext();
+        if (!ctx) return;
+
+        try {
+          const now = ctx.currentTime;
+
+          if (type === 'inc' || type === 'dec' || type === 'soft') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+
+            const startFreq = type === 'inc' ? 760 : type === 'dec' ? 540 : 640;
+            const endFreq = type === 'inc' ? 320 : type === 'dec' ? 230 : 300;
+            const peakGain = type === 'soft' ? 0.035 : 0.055;
+
+            osc.frequency.setValueAtTime(startFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.026);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(peakGain, now + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.032);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.036);
+          } else if (type === 'limit') {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(145, now);
+            osc.frequency.exponentialRampToValueAtTime(82, now + 0.07);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.08, now + 0.006);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.08);
+
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.085);
+          } else if (type === 'goal') {
+            // Gentle harmonic chord (C5, G5, C6)
+            const freqs = [523.25, 783.99, 1046.5];
+            freqs.forEach((f, idx) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = 'sine';
+              const t0 = now + idx * 0.055;
+              osc.frequency.setValueAtTime(f, t0);
+              gain.gain.setValueAtTime(0.0001, t0);
+              gain.gain.linearRampToValueAtTime(0.045, t0 + 0.015);
+              gain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t0);
+              osc.stop(t0 + 0.45);
+            });
+          }
+        } catch {
+          // Audio playback is non-critical; ignore errors gracefully.
+        }
+      }
+
+      /* -----------------------------------------------------------------------
+         DYNAMIC AUTO-SCALING TYPOGRAPHY (FITS 17+ CHARS ON ONE LINE)
+         ----------------------------------------------------------------------- */
+      const measureCanvas = document.createElement('canvas');
+      const measureCtx = measureCanvas.getContext('2d');
+
+      /**
+       * Computes an exact single-line font size so any number from 0 up to
+       * -1,000,000,000,000 fits smoothly inside the container without wrapping or overflowing.
+       */
+      function fitCounterFontSize(textOverride = null) {
+        const containerWidth = el.measureBox.clientWidth;
+        if (!containerWidth) return;
+
+        const displayText = textOverride !== null ? textOverride : el.counterValue.textContent || '0';
+        const refSize = 100;
+
+        // Match exact font weight and family used on #counter-value
+        measureCtx.font = `700 ${refSize}px Inter, system-ui, -apple-system, sans-serif`;
+        // Slight buffer for tabular-nums and negative letter-spacing variance across browsers
+        const measuredWidth = Math.max(measureCtx.measureText(displayText).width * 1.03, 40);
+
+        const vw = window.innerWidth;
+        const vh = window.innerHeight;
+        // Generous ceiling on desktop, balanced on mobile & short landscape viewports
+        const maxFontPx = Math.min(188, vw * 0.34, vh * 0.27);
+        const minFontPx = 22;
+
+        // Leave clean breathing room inside container (92% width)
+        const targetWidth = containerWidth * 0.92;
+        const computedPx = (targetWidth / measuredWidth) * refSize;
+        const clampedPx = Math.max(minFontPx, Math.min(maxFontPx, computedPx));
+
+        el.counterValue.style.fontSize = `${clampedPx.toFixed(1)}px`;
+
+        if (isInlineEditing) {
+          const editPx = Math.max(24, Math.min(clampedPx, 86));
+          el.inlineInput.style.fontSize = `${editPx.toFixed(1)}px`;
+        }
+      }
+
+      // Re-fit smoothly whenever viewport or container size changes
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => fitCounterFontSize());
+        ro.observe(el.measureBox);
+      }
+      window.addEventListener('resize', () => fitCounterFontSize());
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => fitCounterFontSize());
+      }
+
+      /* -----------------------------------------------------------------------
+         CORE COUNTER OPERATIONS
+         ----------------------------------------------------------------------- */
+      function showBoundFeedback(message) {
+        playSound('limit');
+        el.counterValue.classList.remove('animate-bound-shake');
+        void el.counterValue.offsetWidth; // Force reflow to restart animation
+        el.counterValue.classList.add('animate-bound-shake');
+
+        el.boundBadge.textContent = message;
+        el.boundBadge.classList.remove('hidden');
+        clearTimeout(boundBadgeTimer);
+        boundBadgeTimer = setTimeout(() => {
+          el.boundBadge.classList.add('hidden');
+        }, 2200);
+      }
+
+      function triggerGoalCelebration() {
+        playSound('goal');
+        el.counterValue.classList.remove('animate-goal-pulse');
+        void el.counterValue.offsetWidth;
+        el.counterValue.classList.add('animate-goal-pulse');
+        showToast('Goal reached!', null, 2800);
+      }
+
+      /**
+       * Increments or decrements the active counter by its step value.
+       * @param {1|-1} direction
+       */
+      function adjustCount(direction) {
+        const ctr = getActiveCounter();
+        const minAllowed = getMinAllowed();
+        const prev = ctr.count;
+        const delta = direction * ctr.step;
+        const rawNext = prev + delta;
+
+        // Already sitting at the bound and pushing further
+        if (direction > 0 && prev >= MAX_VALUE) {
+          showBoundFeedback('Max reached · 1 Trillion');
+          return false;
+        }
+        if (direction < 0 && prev <= minAllowed) {
+          showBoundFeedback(minAllowed === 0 ? 'Minimum · 0' : 'Min reached · −1 Trillion');
+          return false;
+        }
+
+        const next = clampInt(rawNext, minAllowed, MAX_VALUE);
+        ctr.count = next;
+        saveState();
+        renderMainCounter({ pop: true });
+
+        // Check if we just hit a hard bound
+        if (next === MAX_VALUE && rawNext >= MAX_VALUE) {
+          showBoundFeedback('Reached 1 Trillion');
+        } else if (next === minAllowed && rawNext <= minAllowed && direction < 0) {
+          showBoundFeedback(minAllowed === 0 ? 'Reached 0' : 'Reached −1 Trillion');
+        }
+
+        // Check goal crossing celebration
+        if (ctr.goal && prev < ctr.goal && next >= ctr.goal) {
+          triggerGoalCelebration();
+        } else {
+          playSound(direction > 0 ? 'inc' : 'dec');
+        }
+
+        return true;
+      }
+
+      /**
+       * Sets the active counter to an explicit validated value.
+       */
+      function setCounterValue(newValue, { showClampNotice = false } = {}) {
+        const ctr = getActiveCounter();
+        const minAllowed = getMinAllowed();
+        const prev = ctr.count;
+        const clamped = clampInt(newValue, minAllowed, MAX_VALUE);
+
+        ctr.count = clamped;
+        saveState();
+        renderMainCounter({ pop: true });
+
+        if (showClampNotice) {
+          showBoundFeedback(clamped === MAX_VALUE ? 'Clamped to 1 Trillion max' : `Clamped to ${formatNumber(minAllowed)} min`);
+        } else if (ctr.goal && prev < ctr.goal && clamped >= ctr.goal) {
+          triggerGoalCelebration();
+        } else {
+          playSound('soft');
+        }
+      }
+
+      /**
+       * Resets the active counter to 0 with an instant reversible Undo toast.
+       */
+      function resetActiveCounter() {
+        const ctr = getActiveCounter();
+        if (ctr.count === 0) {
+          showBoundFeedback('Already at 0');
+          return;
+        }
+        const previousCount = ctr.count;
+        const counterId = ctr.id;
+
+        ctr.count = 0;
+        saveState();
+        renderMainCounter({ pop: true });
+        playSound('soft');
+
+        showToast(`Reset from ${formatNumber(previousCount)}`, () => {
+          const target = state.counters.find((c) => c.id === counterId);
+          if (target) {
+            target.count = clampInt(previousCount, getMinAllowed(), MAX_VALUE);
+            state.activeId = target.id;
+            saveState();
+            renderAll();
+            playSound('soft');
+          }
+        });
+      }
+
+      /* -----------------------------------------------------------------------
+         PRESS-AND-HOLD ACCELERATING AUTO-REPEAT FOR − / + BUTTONS
+         ----------------------------------------------------------------------- */
+      let holdTimeout = null;
+      let holdInterval = null;
+      let holdActiveBtn = null;
+
+      function stopHoldRepeat() {
+        clearTimeout(holdTimeout);
+        clearTimeout(holdInterval);
+        holdTimeout = null;
+        holdInterval = null;
+        if (holdActiveBtn) {
+          holdActiveBtn.classList.remove('is-pressed');
+          holdActiveBtn = null;
+        }
+      }
+
+      function attachHoldBehavior(button, direction) {
+        button.addEventListener('pointerdown', (e) => {
+          if (e.button !== undefined && e.button !== 0) return;
+          e.preventDefault();
+          stopHoldRepeat();
+
+          holdActiveBtn = button;
+          button.classList.add('is-pressed');
+
+          // Immediate single step
+          const moved = adjustCount(direction);
+          if (!moved) return;
+
+          // After initial hold delay, accelerate repeat frequency down to 38ms
+          let repeatDelay = 135;
+          holdTimeout = setTimeout(() => {
+            const tick = () => {
+              const ok = adjustCount(direction);
+              if (!ok) {
+                stopHoldRepeat();
+                return;
+              }
+              repeatDelay = Math.max(38, repeatDelay * 0.87);
+              holdInterval = setTimeout(tick, repeatDelay);
+            };
+            tick();
+          }, 370);
+        });
+
+        // Prevent duplicate click fire after pointerdown handling
+        button.addEventListener('click', (e) => {
+          // Allow keyboard-triggered Enter/Space clicks (detail === 0)
+          if (e.detail === 0) {
+            adjustCount(direction);
+          } else {
+            button.blur();
+          }
+        });
+
+        button.addEventListener('pointerup', stopHoldRepeat);
+        button.addEventListener('pointerleave', stopHoldRepeat);
+        button.addEventListener('pointercancel', stopHoldRepeat);
+      }
+
+      el.decButtons.forEach((btn) => attachHoldBehavior(btn, -1));
+      el.incButtons.forEach((btn) => attachHoldBehavior(btn, 1));
+      window.addEventListener('blur', stopHoldRepeat);
+
+      /* -----------------------------------------------------------------------
+         TOAST NOTIFICATION WITH UNDO
+         ----------------------------------------------------------------------- */
+      function showToast(message, onUndo = null, duration = 5000) {
+        clearTimeout(toastTimer);
+        undoAction = onUndo;
+        el.toastMessage.textContent = message;
+
+        if (onUndo) {
+          el.toastUndoBtn.classList.remove('hidden');
+        } else {
+          el.toastUndoBtn.classList.add('hidden');
+        }
+
+        el.toastBanner.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          el.toastBanner.classList.remove('translate-y-4', 'opacity-0');
+          el.toastBanner.classList.add('translate-y-0', 'opacity-100');
+        });
+
+        toastTimer = setTimeout(hideToast, duration);
+      }
+
+      function hideToast() {
+        clearTimeout(toastTimer);
+        undoAction = null;
+        el.toastBanner.classList.remove('translate-y-0', 'opacity-100');
+        el.toastBanner.classList.add('translate-y-4', 'opacity-0');
+        setTimeout(() => {
+          el.toastBanner.classList.add('hidden');
+        }, 240);
+      }
+
+      el.toastUndoBtn.addEventListener('click', () => {
+        if (typeof undoAction === 'function') {
+          const fn = undoAction;
+          hideToast();
+          fn();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         RENDER FUNCTIONS
+         ----------------------------------------------------------------------- */
+      function applyTheme(themeId) {
+        const valid = THEMES.find((t) => t.id === themeId) || THEMES[0];
+        el.html.setAttribute('data-theme', valid.id);
+        el.activeThemeName.textContent = valid.name;
+      }
+
+      function renderMainCounter({ pop = false } = {}) {
+        const ctr = getActiveCounter();
+        const minAllowed = getMinAllowed();
+
+        // Update theme & title
+        applyTheme(ctr.theme);
+        el.titleText.textContent = ctr.title;
+        document.title = `${formatNumber(ctr.count)} · ${ctr.title}`;
+        el.counterCountBadge.textContent = String(state.counters.length);
+
+        // Update main number
+        const formatted = formatNumber(ctr.count);
+        el.counterValue.textContent = formatted;
+        fitCounterFontSize(formatted);
+
+        if (pop) {
+          el.counterValue.classList.remove('animate-count-pop');
+          void el.counterValue.offsetWidth;
+          el.counterValue.classList.add('animate-count-pop');
+        }
+
+        // Human-readable scale readout
+        const scaleText = formatHumanScale(ctr.count);
+        if (scaleText) {
+          el.humanScale.textContent = scaleText;
+          el.humanScale.classList.remove('opacity-0');
+          el.humanScale.classList.add('opacity-100');
+        } else {
+          el.humanScale.textContent = '';
+          el.humanScale.classList.add('opacity-0');
+          el.humanScale.classList.remove('opacity-100');
+        }
+
+        // Goal / Limit progress bar
+        if (ctr.goal && ctr.goal > 0) {
+          const pctRaw = (ctr.count / ctr.goal) * 100;
+          const pctClamped = Math.max(0, Math.min(100, pctRaw));
+          const pctDisplay = pctRaw >= 100 ? '100%' : pctRaw <= 0 ? '0%' : `${pctRaw.toFixed(pctRaw < 10 ? 1 : 0)}%`;
+          const goalReached = ctr.count >= ctr.goal;
+
+          el.goalContainer.classList.remove('hidden');
+          el.goalLabel.textContent = goalReached
+            ? `Goal reached · ${formatNumber(ctr.goal)}`
+            : `Goal: ${formatNumber(ctr.goal)}`;
+          el.goalPercent.textContent = pctDisplay;
+          el.goalBar.style.width = `${pctClamped}%`;
+        } else {
+          el.goalContainer.classList.add('hidden');
+        }
+
+        // Disable states when at hard limits (still clickable? Let's keep subtly dimmed when at bound while allowing feedback on keyboard/click!)
+        const atMin = ctr.count <= minAllowed;
+        const atMax = ctr.count >= MAX_VALUE;
+        el.decButtons.forEach((b) => {
+          b.style.opacity = atMin ? '0.42' : '1';
+        });
+        el.incButtons.forEach((b) => {
+          b.style.opacity = atMax ? '0.42' : '1';
+        });
+
+        renderQuickSteps();
+      }
+
+      function renderQuickSteps() {
+        const ctr = getActiveCounter();
+
+        if (state.preferences.showQuickSteps) {
+          el.quickStepBar.classList.remove('hidden');
+        } else {
+          el.quickStepBar.classList.add('hidden');
+          return;
+        }
+
+        const isPreset = PRESET_STEPS.includes(ctr.step);
+
+        el.stepPills.forEach((pill) => {
+          const stepVal = Number(pill.dataset.step);
+          if (stepVal === ctr.step) {
+            pill.classList.remove('t-surface-interactive');
+            pill.classList.add('t-accent-pill');
+            pill.setAttribute('aria-pressed', 'true');
+          } else {
+            pill.classList.remove('t-accent-pill');
+            pill.classList.add('t-surface-interactive');
+            pill.setAttribute('aria-pressed', 'false');
+          }
+        });
+
+        // Show custom pill if user configured a custom step outside presets
+        if (!isPreset) {
+          el.customStepPill.textContent = `+${formatCompactStep(ctr.step)}`;
+          el.customStepPill.classList.remove('hidden', 't-surface-interactive');
+          el.customStepPill.classList.add('t-accent-pill');
+          el.customStepPill.setAttribute('aria-pressed', 'true');
+        } else {
+          el.customStepPill.classList.add('hidden');
+        }
+
+        el.activeStepHint.textContent = `Step: ${formatNumber(ctr.step)} · Tap number to edit · Hold − / + to accelerate`;
+      }
+
+      function renderThemeSwatches() {
+        const ctr = getActiveCounter();
+        el.themeSwatchGrid.innerHTML = '';
+
+        THEMES.forEach((theme) => {
+          const isSelected = ctr.theme === theme.id;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.setAttribute('aria-label', `${theme.name} theme`);
+          btn.setAttribute('aria-pressed', String(isSelected));
+          btn.title = theme.name;
+          btn.className =
+            'group flex flex-col items-center gap-1.5 p-2 rounded-2xl transition-all ' +
+            (isSelected ? 't-surface ring-1 ring-current' : 'hover:bg-white/5');
+
+          btn.innerHTML = `
+            <span class="w-9 h-9 rounded-full flex items-center justify-center shadow-inner transition-transform group-hover:scale-105"
+                  style="background-color: ${theme.swatch}; border: 2px solid ${isSelected ? theme.ring : 'rgba(255,255,255,0.18)'};">
+              ${isSelected ? `<svg class="w-4 h-4" style="color:${theme.ring}" fill="none" stroke="currentColor" stroke-width="2.6" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+            </span>
+            <span class="text-[11px] font-medium truncate max-w-full ${isSelected ? '' : 't-muted'}">${theme.name.split(' ')[0]}</span>
+          `;
+
+          btn.addEventListener('click', () => {
+            ctr.theme = theme.id;
+            saveState();
+            renderMainCounter();
+            renderThemeSwatches();
+            playSound('soft');
+          });
+
+          el.themeSwatchGrid.appendChild(btn);
+        });
+      }
+
+      function renderDrawerList() {
+        el.drawerList.innerHTML = '';
+        const canDelete = state.counters.length > 1;
+
+        state.counters.forEach((ctr) => {
+          const isActive = ctr.id === state.activeId;
+          const themeObj = THEMES.find((t) => t.id === ctr.theme) || THEMES[0];
+
+          const card = document.createElement('div');
+          card.className =
+            'rounded-2xl p-3.5 transition-all cursor-pointer ' +
+            (isActive ? 't-surface ring-1 ring-current' : 'hover:bg-white/[0.05] border border-transparent');
+          if (!isActive) {
+            card.style.borderColor = 'var(--border)';
+          }
+
+          // Top row: swatch dot + title + action buttons
+          const topRow = document.createElement('div');
+          topRow.className = 'flex items-center justify-between gap-2';
+
+          const leftInfo = document.createElement('div');
+          leftInfo.className = 'flex items-center gap-2.5 min-w-0 flex-1';
+
+          const dot = document.createElement('span');
+          dot.className = 'w-3 h-3 rounded-full shrink-0 border border-white/25';
+          dot.style.backgroundColor = themeObj.swatch;
+
+          const titleEl = document.createElement('span');
+          titleEl.className = 'text-sm font-semibold truncate';
+          titleEl.textContent = ctr.title;
+
+          leftInfo.append(dot, titleEl);
+
+          // Action buttons (Rename, Duplicate, Delete)
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1 shrink-0';
+
+          // Rename button
+          const renameBtn = document.createElement('button');
+          renameBtn.type = 'button';
+          renameBtn.title = 'Rename';
+          renameBtn.setAttribute('aria-label', `Rename ${ctr.title}`);
+          renameBtn.className = 'w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors t-muted hover:text-current';
+          renameBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"/></svg>`;
+          renameBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            startDrawerInlineRename(ctr, titleEl);
+          });
+
+          // Duplicate button
+          const dupBtn = document.createElement('button');
+          dupBtn.type = 'button';
+          dupBtn.title = 'Duplicate';
+          dupBtn.setAttribute('aria-label', `Duplicate ${ctr.title}`);
+          dupBtn.className = 'w-7 h-7 rounded-lg flex items-center justify-center hover:bg-white/10 transition-colors t-muted hover:text-current';
+          dupBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>`;
+          dupBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            const copy = createCounterObject({
+              title: `${ctr.title} Copy`.slice(0, 48),
+              count: ctr.count,
+              step: ctr.step,
+              goal: ctr.goal,
+              theme: ctr.theme,
+            });
+            state.counters.push(copy);
+            state.activeId = copy.id;
+            saveState();
+            renderAll();
+            playSound('soft');
+          });
+
+          // Delete button
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.title = canDelete ? 'Delete' : 'Cannot delete last counter';
+          delBtn.disabled = !canDelete;
+          delBtn.setAttribute('aria-label', `Delete ${ctr.title}`);
+          delBtn.className =
+            'w-7 h-7 rounded-lg flex items-center justify-center transition-colors ' +
+            (canDelete ? 'hover:bg-red-500/20 t-muted hover:text-red-400' : 'opacity-25 cursor-not-allowed');
+          delBtn.innerHTML = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>`;
+          delBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!canDelete) return;
+            const deletedIndex = state.counters.findIndex((item) => item.id === ctr.id);
+            const deletedCopy = { ...ctr };
+            const prevActiveId = state.activeId;
+
+            state.counters.splice(deletedIndex, 1);
+            if (state.activeId === ctr.id) {
+              state.activeId = state.counters[Math.max(0, deletedIndex - 1)].id;
+            }
+            saveState();
+            renderAll();
+            playSound('soft');
+
+            showToast(`Deleted "${deletedCopy.title}"`, () => {
+              state.counters.splice(Math.min(deletedIndex, state.counters.length), 0, deletedCopy);
+              state.activeId = prevActiveId;
+              saveState();
+              renderAll();
+              playSound('soft');
+            });
+          });
+
+          actions.append(renameBtn, dupBtn, delBtn);
+          topRow.append(leftInfo, actions);
+
+          // Bottom row: Count value & step badge
+          const bottomRow = document.createElement('div');
+          bottomRow.className = 'mt-2.5 flex items-baseline justify-between gap-2';
+
+          const countEl = document.createElement('div');
+          countEl.className = 'text-lg font-bold tabular-nums-strict truncate';
+          countEl.textContent = formatNumber(ctr.count);
+
+          const metaEl = document.createElement('div');
+          metaEl.className = 'text-[11px] t-muted shrink-0 tabular-nums-strict';
+          metaEl.textContent = `Step +${formatCompactStep(ctr.step)}`;
+
+          bottomRow.append(countEl, metaEl);
+          card.append(topRow, bottomRow);
+
+          // Optional mini goal progress inside drawer card
+          if (ctr.goal && ctr.goal > 0) {
+            const pct = Math.max(0, Math.min(100, (ctr.count / ctr.goal) * 100));
+            const progWrap = document.createElement('div');
+            progWrap.className = 'mt-2 w-full h-1 rounded-full overflow-hidden';
+            progWrap.style.backgroundColor = 'var(--progress-track)';
+            const progBar = document.createElement('div');
+            progBar.className = 'h-full rounded-full';
+            progBar.style.width = `${pct}%`;
+            progBar.style.backgroundColor = 'var(--progress-fill)';
+            progWrap.appendChild(progBar);
+            card.appendChild(progWrap);
+          }
+
+          card.addEventListener('click', () => {
+            if (state.activeId !== ctr.id) {
+              state.activeId = ctr.id;
+              saveState();
+              renderAll();
+              playSound('soft');
+            }
+            closeModals();
+          });
+
+          el.drawerList.appendChild(card);
+        });
+      }
+
+      function startDrawerInlineRename(ctr, titleEl) {
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.maxLength = 48;
+        input.value = ctr.title;
+        input.className = 't-input text-sm font-semibold px-2 py-0.5 rounded-lg w-full';
+        titleEl.replaceWith(input);
+        input.focus();
+        input.select();
+
+        let committed = false;
+        const commit = () => {
+          if (committed) return;
+          committed = true;
+          const clean = input.value.trim();
+          if (clean) {
+            ctr.title = clean.slice(0, 48);
+            saveState();
+          }
+          renderAll();
+        };
+
+        input.addEventListener('click', (e) => e.stopPropagation());
+        input.addEventListener('blur', commit);
+        input.addEventListener('keydown', (e) => {
+          e.stopPropagation();
+          if (e.key === 'Enter') commit();
+          else if (e.key === 'Escape') {
+            committed = true;
+            renderDrawerList();
+          }
+        });
+      }
+
+      function syncSettingsUI() {
+        const ctr = getActiveCounter();
+        el.settingValue.value = formatNumber(ctr.count);
+        el.settingStep.value = formatNumber(ctr.step);
+        el.settingGoal.value = ctr.goal ? formatNumber(ctr.goal) : '';
+
+        el.settingValueError.classList.add('hidden');
+        el.settingStepError.classList.add('hidden');
+        el.settingGoalError.classList.add('hidden');
+
+        el.toggleCommas.setAttribute('aria-checked', String(state.preferences.commas));
+        el.toggleNegatives.setAttribute('aria-checked', String(state.preferences.allowNegative));
+        el.toggleSound.setAttribute('aria-checked', String(state.preferences.sound));
+        el.toggleQuickSteps.setAttribute('aria-checked', String(state.preferences.showQuickSteps));
+
+        renderThemeSwatches();
+      }
+
+      function renderAll() {
+        renderMainCounter();
+        if (activeModal === 'drawer') renderDrawerList();
+        if (activeModal === 'settings') syncSettingsUI();
+      }
+
+      /* -----------------------------------------------------------------------
+         DIRECT CLICK-TO-EDIT ON MAIN COUNTER DISPLAY
+         ----------------------------------------------------------------------- */
+      function openInlineCounterEdit() {
+        if (isInlineEditing) return;
+        const ctr = getActiveCounter();
+        isInlineEditing = true;
+
+        el.counterValue.classList.add('hidden');
+        el.inlineEditWrap.classList.remove('hidden');
+        el.inlineEditWrap.classList.add('flex');
+
+        el.inlineInput.value = formatNumber(ctr.count);
+        fitCounterFontSize(el.inlineInput.value || '0');
+
+        requestAnimationFrame(() => {
+          el.inlineInput.focus();
+          el.inlineInput.select();
+        });
+      }
+
+      function closeInlineCounterEdit(apply = true) {
+        if (!isInlineEditing) return;
+        isInlineEditing = false;
+
+        if (apply) {
+          const parsed = parseSmartNumber(el.inlineInput.value, {
+            allowNegative: state.preferences.allowNegative,
+            min: getMinAllowed(),
+            max: MAX_VALUE,
+          });
+          if (parsed.valid) {
+            setCounterValue(parsed.value, { showClampNotice: parsed.clamped });
+          } else if (!parsed.empty) {
+            showBoundFeedback(parsed.error);
+          }
+        }
+
+        el.inlineEditWrap.classList.add('hidden');
+        el.inlineEditWrap.classList.remove('flex');
+        el.counterValue.classList.remove('hidden');
+        fitCounterFontSize();
+      }
+
+      el.counterValue.addEventListener('click', openInlineCounterEdit);
+      el.inlineInput.addEventListener('input', () => {
+        fitCounterFontSize(el.inlineInput.value || '0');
+      });
+      el.inlineInput.addEventListener('blur', () => closeInlineCounterEdit(true));
+      el.inlineInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          closeInlineCounterEdit(true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeInlineCounterEdit(false);
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         INLINE HEADER TITLE EDITING
+         ----------------------------------------------------------------------- */
+      function openTitleEdit() {
+        if (isTitleEditing) return;
+        isTitleEditing = true;
+        const ctr = getActiveCounter();
+        el.titleDisplay.classList.add('hidden');
+        el.titleInput.classList.remove('hidden');
+        el.titleInput.value = ctr.title;
+        el.titleInput.focus();
+        el.titleInput.select();
+      }
+
+      function closeTitleEdit(apply = true) {
+        if (!isTitleEditing) return;
+        isTitleEditing = false;
+        if (apply) {
+          const clean = el.titleInput.value.trim();
+          if (clean) {
+            getActiveCounter().title = clean.slice(0, 48);
+            saveState();
+            renderMainCounter();
+          }
+        }
+        el.titleInput.classList.add('hidden');
+        el.titleDisplay.classList.remove('hidden');
+      }
+
+      el.titleDisplay.addEventListener('click', openTitleEdit);
+      el.titleInput.addEventListener('blur', () => closeTitleEdit(true));
+      el.titleInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          closeTitleEdit(true);
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeTitleEdit(false);
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         QUICK STEP PILLS
+         ----------------------------------------------------------------------- */
+      el.stepPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          const nextStep = Number(pill.dataset.step);
+          if (Number.isFinite(nextStep) && nextStep >= 1 && nextStep <= MAX_VALUE) {
+            getActiveCounter().step = nextStep;
+            saveState();
+            renderQuickSteps();
+            playSound('soft');
+            pill.blur();
+          }
+        });
+      });
+
+      /* -----------------------------------------------------------------------
+         MODAL & DRAWER MANAGEMENT
+         ----------------------------------------------------------------------- */
+      function closeModals() {
+        if (activeModal === 'settings') {
+          el.settingsModal.classList.remove('opacity-100');
+          el.settingsModal.classList.add('opacity-0');
+          el.settingsCard.classList.remove('scale-100');
+          el.settingsCard.classList.add('scale-95');
+          setTimeout(() => {
+            el.settingsModal.classList.add('hidden');
+            el.settingsModal.classList.remove('flex');
+          }, 200);
+        } else if (activeModal === 'info') {
+          el.infoModal.classList.remove('opacity-100');
+          el.infoModal.classList.add('opacity-0');
+          el.infoCard.classList.remove('scale-100');
+          el.infoCard.classList.add('scale-95');
+          setTimeout(() => {
+            el.infoModal.classList.add('hidden');
+            el.infoModal.classList.remove('flex');
+          }, 200);
+        } else if (activeModal === 'drawer') {
+          el.drawer.classList.add('-translate-x-full');
+          el.drawerOverlay.classList.remove('opacity-100');
+          el.drawerOverlay.classList.add('opacity-0');
+          setTimeout(() => {
+            el.drawerOverlay.classList.add('hidden');
+          }, 260);
+        }
+        activeModal = null;
+      }
+
+      function openSettings() {
+        if (isInlineEditing) closeInlineCounterEdit(true);
+        if (activeModal) closeModals();
+        activeModal = 'settings';
+        syncSettingsUI();
+
+        el.settingsModal.classList.remove('hidden');
+        el.settingsModal.classList.add('flex');
+        requestAnimationFrame(() => {
+          el.settingsModal.classList.remove('opacity-0');
+          el.settingsModal.classList.add('opacity-100');
+          el.settingsCard.classList.remove('scale-95');
+          el.settingsCard.classList.add('scale-100');
+        });
+      }
+
+      function openInfo() {
+        if (isInlineEditing) closeInlineCounterEdit(true);
+        if (activeModal) closeModals();
+        activeModal = 'info';
+
+        el.infoModal.classList.remove('hidden');
+        el.infoModal.classList.add('flex');
+        requestAnimationFrame(() => {
+          el.infoModal.classList.remove('opacity-0');
+          el.infoModal.classList.add('opacity-100');
+          el.infoCard.classList.remove('scale-95');
+          el.infoCard.classList.add('scale-100');
+        });
+      }
+
+      function openDrawer() {
+        if (isInlineEditing) closeInlineCounterEdit(true);
+        if (activeModal) closeModals();
+        activeModal = 'drawer';
+        renderDrawerList();
+
+        el.drawerOverlay.classList.remove('hidden');
+        requestAnimationFrame(() => {
+          el.drawerOverlay.classList.remove('opacity-0');
+          el.drawerOverlay.classList.add('opacity-100');
+          el.drawer.classList.remove('-translate-x-full');
+        });
+      }
+
+      el.btnOpenSettings.addEventListener('click', () => { openSettings(); el.btnOpenSettings.blur(); });
+      el.btnCloseSettings.addEventListener('click', () => applyAndCloseSettings());
+      el.btnApplySettings.addEventListener('click', () => applyAndCloseSettings());
+      el.settingsModal.addEventListener('click', (e) => {
+        if (e.target === el.settingsModal) applyAndCloseSettings();
+      });
+
+      el.btnOpenInfo.addEventListener('click', () => { openInfo(); el.btnOpenInfo.blur(); });
+      el.btnCloseInfo.addEventListener('click', closeModals);
+      el.infoModal.addEventListener('click', (e) => {
+        if (e.target === el.infoModal) closeModals();
+      });
+
+      el.btnOpenDrawer.addEventListener('click', () => { openDrawer(); el.btnOpenDrawer.blur(); });
+      el.btnCloseDrawer.addEventListener('click', closeModals);
+      el.drawerOverlay.addEventListener('click', closeModals);
+
+      el.btnReset.addEventListener('click', () => {
+        resetActiveCounter();
+        el.btnReset.blur();
+      });
+
+      el.btnNewCounter.addEventListener('click', () => {
+        const nextNum = state.counters.length + 1;
+        // Cycle through themes gently for new counters so they feel distinct
+        const nextTheme = THEMES[(state.counters.length) % THEMES.length].id;
+        const fresh = createCounterObject({
+          title: `Counter ${nextNum}`,
+          theme: nextTheme,
+        });
+        state.counters.push(fresh);
+        state.activeId = fresh.id;
+        saveState();
+        renderAll();
+        playSound('soft');
+      });
+
+      /* -----------------------------------------------------------------------
+         SETTINGS INPUTS & TOGGLES
+         ----------------------------------------------------------------------- */
+      function validateAndCommitSettingsInputs() {
+        const ctr = getActiveCounter();
+        let allValid = true;
+
+        // 1. Current Value
+        const valRes = parseSmartNumber(el.settingValue.value, {
+          allowNegative: state.preferences.allowNegative,
+          min: getMinAllowed(),
+          max: MAX_VALUE,
+        });
+        if (valRes.valid) {
+          el.settingValueError.classList.add('hidden');
+          ctr.count = valRes.value;
+          el.settingValue.value = formatNumber(valRes.value);
+        } else {
+          el.settingValueError.textContent = valRes.error;
+          el.settingValueError.classList.remove('hidden');
+          allValid = false;
+        }
+
+        // 2. Step Value (1 to 1 Trillion)
+        const stepRes = parseSmartNumber(el.settingStep.value, {
+          allowNegative: false,
+          min: 1,
+          max: MAX_VALUE,
+        });
+        if (stepRes.valid && stepRes.value >= 1) {
+          el.settingStepError.classList.add('hidden');
+          ctr.step = stepRes.value;
+          el.settingStep.value = formatNumber(stepRes.value);
+        } else {
+          el.settingStepError.textContent = stepRes.error || 'Step must be between 1 and 1 trillion.';
+          el.settingStepError.classList.remove('hidden');
+          allValid = false;
+        }
+
+        // 3. Optional Goal Value
+        const rawGoal = el.settingGoal.value.trim();
+        if (!rawGoal || rawGoal === '0') {
+          el.settingGoalError.classList.add('hidden');
+          ctr.goal = null;
+          el.settingGoal.value = '';
+        } else {
+          const goalRes = parseSmartNumber(rawGoal, {
+            allowNegative: false,
+            min: 1,
+            max: MAX_VALUE,
+          });
+          if (goalRes.valid && goalRes.value >= 1) {
+            el.settingGoalError.classList.add('hidden');
+            ctr.goal = goalRes.value;
+            el.settingGoal.value = formatNumber(goalRes.value);
+          } else {
+            el.settingGoalError.textContent = goalRes.error || 'Goal must be 1 to 1 trillion.';
+            el.settingGoalError.classList.remove('hidden');
+            allValid = false;
+          }
+        }
+
+        if (allValid) {
+          saveState();
+          renderMainCounter();
+        }
+        return allValid;
+      }
+
+      function applyAndCloseSettings() {
+        const ok = validateAndCommitSettingsInputs();
+        if (ok) {
+          closeModals();
+        }
+      }
+
+      // Quick Set Helper Buttons in Settings (0, 1B, 1T)
+      document.querySelectorAll('[data-quick-set]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const val = Number(btn.dataset.quickSet);
+          el.settingValue.value = formatNumber(val);
+          validateAndCommitSettingsInputs();
+          playSound('soft');
+        });
+      });
+
+      el.btnClearGoal.addEventListener('click', () => {
+        el.settingGoal.value = '';
+        validateAndCommitSettingsInputs();
+        playSound('soft');
+      });
+
+      [el.settingValue, el.settingStep, el.settingGoal].forEach((input) => {
+        input.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            applyAndCloseSettings();
+          }
+        });
+      });
+
+      // Preference Switches
+      el.toggleCommas.addEventListener('click', () => {
+        state.preferences.commas = !state.preferences.commas;
+        saveState();
+        syncSettingsUI();
+        renderMainCounter();
+        playSound('soft');
+      });
+
+      el.toggleNegatives.addEventListener('click', () => {
+        state.preferences.allowNegative = !state.preferences.allowNegative;
+        if (!state.preferences.allowNegative) {
+          // Clamp any negative counters back to 0 cleanly
+          state.counters.forEach((c) => {
+            if (c.count < 0) c.count = 0;
+          });
+        }
+        saveState();
+        syncSettingsUI();
+        renderMainCounter();
+        playSound('soft');
+      });
+
+      el.toggleSound.addEventListener('click', () => {
+        state.preferences.sound = !state.preferences.sound;
+        saveState();
+        syncSettingsUI();
+        if (state.preferences.sound) playSound('soft');
+      });
+
+      el.toggleQuickSteps.addEventListener('click', () => {
+        state.preferences.showQuickSteps = !state.preferences.showQuickSteps;
+        saveState();
+        syncSettingsUI();
+        renderMainCounter();
+        playSound('soft');
+      });
+
+      /* -----------------------------------------------------------------------
+         KEYBOARD SHORTCUTS (DISABLED WHILE TYPING INSIDE INPUTS)
+         ----------------------------------------------------------------------- */
+      function flashButtonVisual(buttons) {
+        buttons.forEach((btn) => {
+          btn.classList.add('is-pressed');
+          setTimeout(() => btn.classList.remove('is-pressed'), 130);
+        });
+      }
+
+      window.addEventListener('keydown', (e) => {
+        // Always let Escape close active modals or inline edits
+        if (e.key === 'Escape') {
+          if (activeModal) {
+            e.preventDefault();
+            closeModals();
+          }
+          return;
+        }
+
+        // Ignore shortcuts while typing in any input or contenteditable
+        const target = e.target;
+        const isTyping =
+          target &&
+          (target.tagName === 'INPUT' ||
+            target.tagName === 'TEXTAREA' ||
+            target.isContentEditable);
+        if (isTyping || isInlineEditing || isTitleEditing) return;
+
+        // Ignore global shortcuts if modifier keys (Cmd/Ctrl/Alt) are held
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        // If a modal/drawer is open, don't trigger main counter shortcuts
+        if (activeModal) return;
+
+        const key = e.key;
+
+        if (key === ' ' || key === 'ArrowUp' || key === 'ArrowRight' || key === '+' || key === '=') {
+          e.preventDefault();
+          flashButtonVisual(el.incButtons);
+          adjustCount(1);
+        } else if (key === 'ArrowDown' || key === 'ArrowLeft' || key === '-' || key === '_') {
+          e.preventDefault();
+          flashButtonVisual(el.decButtons);
+          adjustCount(-1);
+        } else if (key === 'r' || key === 'R') {
+          e.preventDefault();
+          resetActiveCounter();
+        } else if (key === 's' || key === 'S') {
+          e.preventDefault();
+          openSettings();
+        } else if (key === 'm' || key === 'M') {
+          e.preventDefault();
+          openDrawer();
+        } else if (key === '?') {
+          e.preventDefault();
+          openInfo();
+        }
+      });
+
+      /* -----------------------------------------------------------------------
+         INITIALIZATION
+         ----------------------------------------------------------------------- */
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
