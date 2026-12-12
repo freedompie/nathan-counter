@@ -12,6 +12,15 @@ A minimalist, distraction-free counter web app (`nathan-counter`) supporting exa
 - Base-aware quick step multiplier pills (powers of 10, powers of 2, or powers of 16) and press-and-hold acceleration
 - Keyboard shortcuts (`Space`/`↑`/`→`/`+`, `↓`/`←`/`-`, `B` to cycle base, `R`, `S`, `M`) and subtle Web Audio sound effects
 - 8 built-in color themes and responsive mobile/desktop layouts
+- Installable Progressive Web App (PWA): on Android Chrome use **⋮ → Install app / Add to Home screen** to run it full-screen like a native app, with offline support via a service worker
+
+## Installing as an App (Android)
+
+1. Open the GitHub Pages site in Chrome on Android.
+2. Tap the **Install** prompt, or open the **⋮** menu and choose **Install app** (or **Add to Home screen**).
+3. Launch "Counter" from your home screen / app drawer — it opens in its own standalone window and works offline.
+
+PWA files: `manifest.webmanifest`, `sw.js`, and `icons/`. When you change `index.html` or other app files, bump `CACHE_VERSION` in `sw.js` so installed apps pick up the update promptly.
 
 ## Local Usage
 

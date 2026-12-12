@@ -4,6 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Nathan's Counter</title>
+  <meta name="description" content="A minimalist, distraction-free counter with exact integer precision up to 1 Trillion in decimal, binary, and hex." />
+
+  <!-- Progressive Web App: lets Chrome on Android "Install app" / "Add to Home screen" -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b0c10" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="Nathan's Counter" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Counter" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
   <!-- Google Fonts: Inter for crisp minimalist typography & JetBrains Mono for binary/hex alignment -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -2558,6 +2571,12 @@
         const valid = THEMES.find((t) => t.id === themeId) || THEMES[0];
         el.html.setAttribute('data-theme', valid.id);
         el.activeThemeName.textContent = valid.name;
+        // Keep the installed app's status bar / title bar in sync with the theme
+        const themeMeta = document.querySelector('meta[name="theme-color"]');
+        if (themeMeta) {
+          const bg = getComputedStyle(el.html).getPropertyValue('--bg').trim();
+          if (bg) themeMeta.setAttribute('content', bg);
+        }
       }
 
       function renderBaseSwitcher() {
@@ -4096,6 +4115,17 @@
       renderAll();
       startIntro();
     })();
+  </script>
+
+  <!-- Service worker registration (required for offline support / app install) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js', { scope: './' }).catch((err) => {
+          console.warn('Service worker registration failed:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
